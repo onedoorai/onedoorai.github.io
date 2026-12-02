@@ -24,6 +24,10 @@ every call leaves a usage record, and new models are approved on evidence from <
 pip install onedoorai
 ```
 
+## How it works
+
+![Apps, agents and Inspect evaluations send every model call through OneDoorAI: the request is checked, LiteLLM routes it under the team's key, budget and limits, the model answers, the answer is checked before anyone sees it, and every call leaves a usage record; evaluation evidence is kept write-once.](assets/how-it-works.svg){ loading=lazy }
+
 ## A governed platform around LiteLLM
 
 OneDoorAI runs [LiteLLM](https://github.com/BerriAI/litellm), the open-source gateway, and builds the governance around

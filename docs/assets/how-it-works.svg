@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="t d" font-family="Space Grotesk, Segoe UI, Arial, sans-serif">
+<title id="t">How OneDoorAI works</title>
+<desc id="d">Apps, agents and Inspect evaluations send every model call through one governed door. The door checks the request, LiteLLM routes it under the team's key, budget and limits, the model answers, the door checks the answer, and every call leaves a usage record. Evaluation evidence is stored write-once and approvals are pull requests.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#080C14"/><stop offset="1" stop-color="#16213A"/></linearGradient>
+  <linearGradient id="core" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2A4A"/><stop offset="1" stop-color="#12203B"/></linearGradient>
+  <linearGradient id="amber" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F2A93B"/><stop offset="1" stop-color="#FFD58A"/></linearGradient>
+  <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#F2A93B" stop-opacity="0.45"/><stop offset="1" stop-color="#F2A93B" stop-opacity="0"/></radialGradient>
+  <linearGradient id="lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD58A"/><stop offset="1" stop-color="#F2A93B"/></linearGradient>
+  <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#CBD5E1"/></marker>
+</defs>
+<rect width="1200" height="640" rx="18" fill="url(#bg)"/>
+<g fill="#22C3E6" opacity="0.18"><rect x="70" y="70" width="14" height="14" rx="3"/><rect x="1110" y="96" width="12" height="12" rx="3"/><rect x="1080" y="560" width="16" height="16" rx="3"/><rect x="120" y="560" width="12" height="12" rx="3"/><rect x="640" y="40" width="10" height="10" rx="2"/></g>
+
+<!-- callers -->
+<g>
+  <rect x="50" y="150" width="250" height="340" rx="14" fill="#111A2E" stroke="#2A3A5C"/>
+  <text x="175" y="190" text-anchor="middle" fill="#F8FAFC" font-size="22" font-weight="700">Your callers</text>
+  <g fill="#E2E8F0" font-size="17">
+    <rect x="80" y="215" width="190" height="64" rx="10" fill="#18243F"/>
+    <text x="175" y="243" text-anchor="middle" font-weight="600">Apps and chatbots</text>
+    <text x="175" y="266" text-anchor="middle" font-size="14" fill="#94A3B8">a key per team</text>
+    <rect x="80" y="293" width="190" height="64" rx="10" fill="#18243F"/>
+    <text x="175" y="321" text-anchor="middle" font-weight="600">Agents and tools</text>
+    <text x="175" y="344" text-anchor="middle" font-size="14" fill="#94A3B8">own identity, caps</text>
+    <rect x="80" y="371" width="190" height="64" rx="10" fill="#18243F" stroke="#F2A93B" stroke-opacity="0.6"/>
+    <text x="175" y="399" text-anchor="middle" font-weight="600">Inspect evaluations</text>
+    <text x="175" y="422" text-anchor="middle" font-size="14" fill="#94A3B8">the eval gate</text>
+  </g>
+</g>
+
+<!-- the door -->
+<g>
+  <rect x="400" y="70" width="400" height="500" rx="18" fill="url(#core)" stroke="#22C3E6" stroke-opacity="0.55" stroke-width="2"/>
+  <rect x="430" y="96" width="340" height="64" rx="10" fill="#7A2E3A" fill-opacity="0.85"/>
+  <rect x="756" y="88" width="8" height="80" rx="4" fill="#F8FAFC"/>
+  <text x="590" y="126" text-anchor="middle" fill="#F8FAFC" font-size="21" font-weight="700">Request checks</text>
+  <text x="590" y="149" text-anchor="middle" fill="#FBD5DC" font-size="14">filter, guardrail: refused when unsure</text>
+
+  <ellipse cx="530" cy="318" rx="70" ry="104" fill="url(#glow)"/>
+  <g transform="translate(468,224) scale(0.56)">
+    <rect x="0" y="0" width="116" height="220" rx="8" fill="#0B1120" stroke="#22C3E6" stroke-width="7"/>
+    <path d="M10,10 H106 V210 H10 Z" fill="url(#lit)"/>
+    <path d="M10,10 L76,33 V233 L10,210 Z" fill="#12203B" stroke="#22C3E6" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="64" cy="127" r="7" fill="#F2A93B"/>
+  </g>
+  <text x="600" y="282" fill="#F8FAFC" font-size="30" font-weight="700">OneDoorAI</text>
+  <text x="600" y="312" fill="#CBD5E1" font-size="16">LiteLLM inside:</text>
+  <text x="600" y="336" fill="#CBD5E1" font-size="16">keys, budgets, limits,</text>
+  <text x="600" y="360" fill="#CBD5E1" font-size="16">places and fallbacks</text>
+  <text x="600" y="392" fill="url(#amber)" font-size="15" font-weight="700">rules as files, reviewed</text>
+
+  <rect x="430" y="480" width="340" height="64" rx="10" fill="#7A2E3A" fill-opacity="0.85"/>
+  <rect x="436" y="472" width="8" height="80" rx="4" fill="#F8FAFC"/>
+  <text x="610" y="510" text-anchor="middle" fill="#F8FAFC" font-size="21" font-weight="700">Answer checks</text>
+  <text x="610" y="533" text-anchor="middle" fill="#FBD5DC" font-size="14">whole or streamed, before anyone sees it</text>
+</g>
+
+<!-- models -->
+<g>
+  <rect x="900" y="150" width="250" height="340" rx="14" fill="#111A2E" stroke="#2A3A5C"/>
+  <g transform="translate(1025,250)" fill="none" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">
+    <path d="M0,-46 L40,-23 L40,23 L0,46 L-40,23 L-40,-23 Z"/>
+    <path d="M-40,-23 L0,0 L40,-23 M0,0 L0,46"/>
+    <path d="M-40,-8 H-66 M-40,8 H-58 M40,-8 H66 M40,8 H58"/>
+    <circle cx="-72" cy="-8" r="5"/><circle cx="72" cy="-8" r="5"/>
+  </g>
+  <text x="1025" y="344" text-anchor="middle" fill="#F8FAFC" font-size="22" font-weight="700">Language models</text>
+  <text x="1025" y="372" text-anchor="middle" fill="#94A3B8" font-size="15">approved in the catalogue,</text>
+  <text x="1025" y="394" text-anchor="middle" fill="#94A3B8" font-size="15">for the teams allowed</text>
+</g>
+
+<!-- arrows: caller to request checks to model, model to answer checks to caller -->
+<g fill="none" stroke="#CBD5E1" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M175,150 V128 H392" marker-end="url(#ar)"/>
+  <path d="M770,128 H1025 V140" marker-end="url(#ar)"/>
+  <path d="M1025,490 V512 H786" marker-end="url(#ar)"/>
+  <path d="M430,512 H175 V500" marker-end="url(#ar)"/>
+</g>
+<g fill="none" stroke="#7C6CF2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M842,128 l9,9 l17,-17"/>
+  <path d="M300,512 l9,9 l17,-17"/>
+</g>
+
+<!-- records under the door -->
+<g font-size="15">
+  <rect x="400" y="590" width="190" height="36" rx="18" fill="#18243F" stroke="#2A3A5C"/>
+  <text x="495" y="613" text-anchor="middle" fill="#E2E8F0">a usage record per call</text>
+  <rect x="610" y="590" width="190" height="36" rx="18" fill="#18243F" stroke="#F2A93B" stroke-opacity="0.6"/>
+  <text x="705" y="613" text-anchor="middle" fill="#E2E8F0">evidence, write-once</text>
+</g>
+</svg>
