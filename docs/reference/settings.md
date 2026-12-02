@@ -14,8 +14,8 @@ Three kinds of file hold an organisation's settings, usually in its [onboarding 
 | `settings/platform.json` | the platform team | the Google Cloud edition's switches (or `PLATFORM_TFVARS`) |
 
 Every rule is checked by the plan on every pull request. The rules themselves are in
-[core/settings](https://github.com/fluxorsoft/onedoorai/tree/v1.1.3/core/settings), and the
-[example settings](https://github.com/fluxorsoft/onedoorai/tree/v1.1.3/settings/example) are a working starting point.
+[core/settings](https://github.com/fluxorsoft/onedoorai/tree/v1.1.4/core/settings), and the
+[example settings](https://github.com/fluxorsoft/onedoorai/tree/v1.1.4/settings/example) are a working starting point.
 
 ## The catalogue
 
@@ -27,6 +27,7 @@ Every rule is checked by the plan on every pull request. The rules themselves ar
 | `residency` | named rules of places; `approved_teams` for leaving the default | [rules as files](../concepts/rules-as-files.md#the-catalogue) |
 | `limits` | `max_monthly_usd`, `max_key_days`: no team may ask for more | [rules as files](../concepts/rules-as-files.md#the-catalogue) |
 | `key_maker` | who picks a key's value: `litellm` (the default for schema 2) or `terraform` | [keys](../google-cloud/operations.md#keys) |
+| `keys_follow_team` | `true` keeps existing keys' model lists in step with the team file on every deploy (since 1.1.4, off by default, any schema) | [teams and keys](../concepts/teams-and-keys.md#keys-that-follow-the-team-file) |
 | `safety` | named guardrail rule sets a team may choose | [governance](../google-cloud/governance.md#safety-rules-per-team) |
 | `capture` | `approved_teams` and `max_days` for keeping the words | [governance](../google-cloud/governance.md#keeping-the-words-by-choice) |
 | `tools` | the coding tools of the developers' door, and the model names each asks for | [the developers' door](../google-cloud/developers.md#2-the-catalogue-lists-the-tools) |
@@ -57,7 +58,7 @@ Every rule is checked by the plan on every pull request. The rules themselves ar
 ## The platform's settings
 
 The Google Cloud edition's switches are the variables of
-[clouds/gcp/platform/variables.tf](https://github.com/fluxorsoft/onedoorai/blob/v1.1.3/clouds/gcp/platform/variables.tf),
+[clouds/gcp/platform/variables.tf](https://github.com/fluxorsoft/onedoorai/blob/v1.1.4/clouds/gcp/platform/variables.tf),
 each off unless set. The main ones:
 
 | Switch | What it does | Read |
@@ -72,7 +73,10 @@ each off unless set. The main ones:
 | `check_tool_traffic` | the guardrail reads tool calls and answers as they pass | [agents and tools](../google-cloud/agents.md#checking-tool-traffic-on-the-way-check_tool_traffic) |
 | `audit_record`, `vpc_sc`, `cmek_keys` | the daily admin record, a data perimeter, your own encryption keys | [governance](../google-cloud/governance.md) |
 | `eval_gate` | the eval gate as a mode of the runner job, and the write-once evidence bucket | [running it](../google-cloud/operations.md#the-eval-gate-eval_gate) |
+| `dashboard` | the read-only dashboard behind IAP: `members`, `domain`, `memory`, `maximum`, `max_bytes`, `days` (since 1.1.4) | [the dashboard](../dashboard/running.md#on-google-cloud) |
 
 Two gateway environment settings are not Terraform switches: `MODEL_INFO_ON=1` (model facts for evaluators) and
 `TASK_IN_SPEND_LOGS=1` (the task id in LiteLLM's spend logs). Both are off by default
-([evaluating](../evaluation/index.md#model-facts-and-cost-model_info_on)).
+([evaluating](../evaluation/index.md#model-facts-and-cost-model_info_on)). Since 1.1.4 a third, `COST_SINK=postgres` with
+`COST_SINK_DSN`, also writes each usage record to PostgreSQL
+([adapters](../concepts/adapters.md#postgresql-and-files-for-any-machine)).

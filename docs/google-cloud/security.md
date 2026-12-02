@@ -35,11 +35,11 @@ Report a fault privately through
 
 ## What was tested, and what was not
 
-### Governed evaluation and the adapters, live, 1 December 2026
+### The adapters, live, 1 and 2 December 2026
 
-Each of the five built-in adapters (`vertex`, `model-armor`, `google`, `bigquery`, `gcs`) passed its live test against
-the real service for 1.1.3, from an onboarding repository, which is what makes it Certified
-([adapters and levels](../concepts/adapters.md#levels)).
+Each of the seven built-in adapters passed its live test for 1.1.4: `vertex`, `model-armor`, `google`, `bigquery` and
+`gcs` against the real services from an onboarding repository, and `postgres` and `files` on a reference machine with a
+real PostgreSQL. That is what makes each Certified ([adapters and levels](../concepts/adapters.md#levels)).
 
 ### 1.1.0, live, 24 and 25 November 2026
 
@@ -89,7 +89,7 @@ other run holds it).
 teams; both failovers; drift; key rotation; the alerts for models and for settings; BigQuery usage; 600 calls from one
 client at 114 a second (`GET /v1/models`, median 165 ms, no errors); teardown.
 
-**Every change** ([ci.yml](https://github.com/fluxorsoft/onedoorai/blob/v1.1.3/.github/workflows/ci.yml)): the image as
+**Every change** ([ci.yml](https://github.com/fluxorsoft/onedoorai/blob/v1.1.4/.github/workflows/ci.yml)): the image as
 it ships, with the real LiteLLM, pretend models and a pretend Model Armor: what was shown to Model Armor, forbidden words
 in every place a request can hold them, answers streamed and whole, skipped and failed checks, long requests. The same
 tests fail on the first build's setup.
@@ -99,7 +99,7 @@ tests fail on the first build's setup.
 injection after 119,000 harmless characters is found.
 
 **Deployed whole** on 22 November 2026 from the published images (the runner with our settings added), trial size, two
-regions: all 35 checks ([apps/check.py](https://github.com/fluxorsoft/onedoorai/blob/v1.1.3/apps/check.py)) as each of
+regions: all 35 checks ([apps/check.py](https://github.com/fluxorsoft/onedoorai/blob/v1.1.4/apps/check.py)) as each of
 the two teams, with real models and the real Model Armor; a streamed answer with a card number is blocked, and a clean
 one passes; the settings plan finds no change. The failover, drift, rotation, alert and load tests above ran on the
 first build, and were not repeated.

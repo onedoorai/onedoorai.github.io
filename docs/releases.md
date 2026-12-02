@@ -1,14 +1,64 @@
 ---
 title: "Releases"
-description: "What OneDoorAI 1.1.1, 1.1.2 and 1.1.3 changed."
+description: "What OneDoorAI 1.1.1, 1.1.2, 1.1.3 and 1.1.4 changed."
 ---
 
 # Releases
 
 Each release is a tag of [fluxorsoft/onedoorai](https://github.com/fluxorsoft/onedoorai/releases), the
 [onedoorai](https://pypi.org/project/onedoorai/) package at the same version, and signed images at
-`ghcr.io/fluxorsoft/onedoorai/{gateway,runner,app}`. Additions are off by default: a deployment upgraded with the same
+`ghcr.io/fluxorsoft/onedoorai/{gateway,runner,app,dashboard}` (dashboard since 1.1.4).
+Additions are off by default: a deployment upgraded with the same
 settings behaves as before, except for the fixes.
+
+## 1.1.4
+
+2 December 2026. [Release on GitHub](https://github.com/fluxorsoft/onedoorai/releases/tag/v1.1.4).
+`pip install onedoorai==1.1.4`. LiteLLM stays at 1.110.3. All seven adapters are Certified for 1.1.4 by a live run
+([levels](concepts/adapters.md#the-levels-in-114)).
+
+**Additions**
+
+- **The OneDoorAI dashboard**: a read-only web view of the catalogue, every eval run with its scores, cost and `.eval`
+  logs in Inspect View, the approvals and their pull requests, the guardrail scorecard per team, quality per pound,
+  the retirement watch, one sample joined to its calls through the door, and the adapters' levels; with a JSON API. It
+  writes nothing. Sign-in at the front door only: Identity-Aware Proxy on Google Cloud (platform setting `dashboard`,
+  off by default), an OIDC proxy in Compose (`--profile dashboard`), or none on your own machine. New signed image
+  `ghcr.io/fluxorsoft/onedoorai/dashboard` ([the dashboard](dashboard/index.md)).
+- **A PostgreSQL cost sink and a files evidence store**, for any machine: adapters `postgres` and `files`, off by
+  default. With `COST_SINK=postgres` the gateway also writes each usage record to PostgreSQL on a background thread, so
+  the database never holds up or fails a call ([adapters](concepts/adapters.md#postgresql-and-files-for-any-machine)).
+- **Keys follow the team file** (`keys_follow_team: true` in the catalogue, off by default): every deploy keeps existing
+  team, person and agent keys' model lists in step with the team file, with no re-issue
+  ([keys](concepts/teams-and-keys.md#keys-that-follow-the-team-file)).
+- **The BigQuery reader** gives each record its time and takes an optional cap on the bytes a query may bill; the
+  bigquery and postgres cost sinks can add records up themselves.
+- **The bootstrap can remove the old repository's binding** when the identity provider moves to another repository
+  (`REMOVE_OLD_BINDING=1`, off by default) ([a moved repository](google-cloud/onboarding.md#set-up)).
+- **The runner image runs exactly the Inspect it is tested with** (0.3.292).
+
+**Fixes**
+
+- **A guardrail that cannot be asked made the door answer 500**, and the gate retry until its time ran out. The door now
+  refuses such a call at once with `503` and the error type `guardrail_unavailable`; the call is still refused. The
+  gate does not retry it, and records the run as an `error` ([guardrails](concepts/guardrails.md#when-the-guardrail-cannot-be-asked)).
+- **A failed eval gate run raised the settings run's alert.** A gate run that does not pass now writes its own line,
+  `eval gate run failed`; with `eval_gate`, the platform adds its own alert for runs that end without a verdict
+  ([the eval gate](google-cloud/operations.md#the-eval-gate-eval_gate)).
+- **A refused streamed answer was recorded with 0 tokens** when the provider's chunks carried no counts. The door now
+  asks the provider for its usage at the end of every streamed chat, so the record has the provider's counts, thinking
+  tokens included; new fields `usage_known` and `usage_from` say where they came from
+  ([usage records](concepts/usage-records.md#real-counts-on-refused-streams)).
+- **The evidence's `litellm_version` was null**: the gate now reads the version the door runs.
+- **A call refused at the key (403) had no task id** in its usage record.
+- **A gate run past a model's deadline recorded a generic run error**: its reason now says the deadline passed, and
+  the run makes no call.
+- **Changing only a suite's task or sample file did not need `evals.changed`** on the pull request: it now does.
+- **The bootstrap kept an existing identity provider's repository condition**: run again with another repository, it
+  replaces it and trusts only that one.
+- **A guardrail adapter's refusal named the adapter twice.**
+- **The evidence lock script failed at its very end without a terminal**: it now refuses at once.
+- **The quickstart** now makes its first key with the admin API before the first call ([quickstart](quickstart.md)).
 
 ## 1.1.3
 

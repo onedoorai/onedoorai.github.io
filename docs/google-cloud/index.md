@@ -27,6 +27,8 @@ Cloud Run.
 - **Keyless delivery** by GitHub Actions, and LiteLLM's image signature verified before every build.
 - **Governed evaluation**, off until turned on: the eval gate in the runner job, inside the network, with write-once
   evidence in Cloud Storage.
+- **The OneDoorAI dashboard**, off until turned on: read-only, behind Identity-Aware Proxy on the internal load
+  balancer ([the dashboard](../dashboard/running.md#on-google-cloud)).
 
 ## What each part of Google Cloud does
 
@@ -41,6 +43,7 @@ Cloud Run.
 | Runs the safety check | Model Armor |
 | Stores the usage record | Cloud Logging, copied to BigQuery |
 | Delivers without stored passwords | GitHub Actions with workload identity federation |
+| Signs people in to the dashboard | Identity-Aware Proxy |
 
 ## When something is down
 

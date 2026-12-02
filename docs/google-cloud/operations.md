@@ -31,16 +31,17 @@ apply puts them back. For production, make a named admin in LiteLLM and set
 ## Alerts
 
 Models failing in a place; Redis failing; Model Armor failing; requests with fields that are not allowed; the settings
-run failing or finding changes; gateway 5xx; the database down. Each switch below that adds an alert says so.
+run failing or finding changes; gateway 5xx; the database down. Each switch below that adds an alert says so: with
+`eval_gate`, a gate run that ends without a verdict has its own alert (since 1.1.4), and never raises the settings run's.
 
 Most of what follows is a switch in the platform's settings (`settings/platform.json` in an onboarding repository, or
 `PLATFORM_TFVARS`), off unless set. The names are the variables in
-[clouds/gcp/platform/variables.tf](https://github.com/fluxorsoft/onedoorai/blob/v1.1.3/clouds/gcp/platform/variables.tf).
+[clouds/gcp/platform/variables.tf](https://github.com/fluxorsoft/onedoorai/blob/v1.1.4/clouds/gcp/platform/variables.tf).
 
 ## The onboarding repository
 
 The gateway's code and an organisation's settings live apart. Make a **private** repository from
-[onboarding/](https://github.com/fluxorsoft/onedoorai/tree/v1.1.3/onboarding): it pins a gateway release, holds the catalogue, the platform's settings and one file per
+[onboarding/](https://github.com/fluxorsoft/onedoorai/tree/v1.1.4/onboarding): it pins a gateway release, holds the catalogue, the platform's settings and one file per
 team, and runs the gateway's own deploy workflow at that release. Its workflows:
 
 | Workflow | When | Does |
@@ -59,20 +60,23 @@ walks through it.
 
 ## Upgrading LiteLLM: the lane
 
-Put a new digest in [gateways/litellm/LITELLM_IMAGE](https://github.com/fluxorsoft/onedoorai/blob/v1.1.3/gateways/litellm/LITELLM_IMAGE) and run the deploy workflow with
+Put a new digest in [gateways/litellm/LITELLM_IMAGE](https://github.com/fluxorsoft/onedoorai/blob/v1.1.4/gateways/litellm/LITELLM_IMAGE) and run the deploy workflow with
 `upgrade`. The migration and the admin service take the new image, then one region's gateway (the first region that is not
 the primary one). The runner checks that LiteLLM still accepts the way keys are made (`MODE=probe`), applies the settings,
 and the teams served there run their checks. Only then does every region move, and every team's checks run. A failure
 stops the lane with the other regions untouched. While both images run, the second region costs one more instance.
 
 Before an upgrade, read what changed in LiteLLM's Model Armor guardrail, and put the same version in
-[gateways/litellm/config](https://github.com/fluxorsoft/onedoorai/blob/v1.1.3/gateways/litellm/config/main.tf). The
+[gateways/litellm/config](https://github.com/fluxorsoft/onedoorai/blob/v1.1.4/gateways/litellm/config/main.tf). The
 image's signature is verified, the migration runs first, and an unready revision gets no traffic. Pin digests of the LTS
 line, and let a release age about a week unless it fixes a security fault: on 21 October 2026 LiteLLM's `latest` and
 `main-stable` tags briefly carried malware. Roll back by reverting the commit, if the migration allows it: take a
 database backup first.
 
 ## Keys
+
+With `keys_follow_team: true` in the catalogue (since 1.1.4, off by default), every deploy keeps existing keys' model
+lists in step with the team file ([keys that follow the team file](../concepts/teams-and-keys.md#keys-that-follow-the-team-file)).
 
 Keys are made by the key step in the runner (`onedoorai keys`), never by Terraform: a key's value is written to the team's
 secret and nowhere else. `key_maker` in the catalogue chooses who picks the value: `litellm` (the default for settings
@@ -129,20 +133,26 @@ Off by default; since 1.1.3. With `"eval_gate": {"days": 365}` in the platform s
   hold the suites' prompts and answers: use synthetic or approved data, and give readers the same care as kept words.
   The deploy's own identity manages the bucket; the retention policy is what stops any identity deleting an object
   before its time. Give the eval team read access at most.
-- **The alert.** With `eval_gate`, an alert to `alert_email` when a run's evidence could not be stored (the job's
-  `llm eval gate` line says `evidence_stored: false`; that line also carries the run's summary, its only copy).
+- **The alerts.** With `eval_gate`, an alert to `alert_email` when a run's evidence could not be stored (the job's
+  `llm eval gate` line says `evidence_stored: false`; that line also carries the run's summary, its only copy), and one
+  when a gate run ends without a verdict (`eval gate run failed` with `outcome: error`). A failed score raises no alert.
 - **The bot PR.** The workflow copies the run's summaries from the bucket and opens a PR adding them, every outcome (its
   own token; the repository must allow GitHub Actions to open pull requests). Approving a candidate is the next PR,
   `status: approved`.
-- **After an approval.** Keys keep the model list they were made with (as since 1.1). When an approval gives a team a new
-  alias, re-issue that team's keys (the rotation steps, or `rotate.yml` with `now:`; person and agent keys too) or widen
-  them through the admin service (`/key/update` with the team's models); otherwise the new alias is refused at the key
-  (403). An alias that moves to the approved model needs nothing.
+- **After an approval.** With `keys_follow_team: true` in the catalogue
+  ([keys that follow the team file](../concepts/teams-and-keys.md#keys-that-follow-the-team-file)), the deploy gives an
+  approval's new alias to the team's existing keys. Without it, keys keep the model list they were made with (as since
+  1.1): when an approval gives a team a new alias, re-issue that team's keys (the rotation steps, or `rotate.yml` with
+  `now:`; person and agent keys too) or widen them through the admin service (`/key/update` with the team's models);
+  otherwise the new alias is refused at the key (403). An alias that moves to the approved model needs nothing.
 - **The bootstrap.** The eval team's project is a team project: list it in the bootstrap's `TEAM_PROJECTS` (the deployer
   needs the same rights there as in any team project), also when it is the gateway project itself.
 - **Runs.** `gcloud run jobs execute <name>-config --task-timeout=3600s --update-env-vars="^@^MODE=gate@GATE_ALIASES=candidates@GATE_RUN_ID=<id>"`
   (`GATE_TASKS` for a part of the suites). The job's log has one line per subject, `llm eval gate`, with the status, the
-  evaluation type, the trigger and the evidence's address; any outcome but passed fails the job (`config run failed`).
+  evaluation type, the trigger and the evidence's address; any outcome but passed fails the job with the gate's own line,
+  `eval gate run failed`, whose `outcome` is `failed` (a score below its threshold: a result, in the summary and the bot
+  PR) or `error` (no verdict: an error, an incomplete or cancelled run, or evidence not stored). A gate run never says
+  `config run failed`, so the settings run's alert is not raised by an evaluation.
 
 ### Locking the evidence bucket: its own step
 

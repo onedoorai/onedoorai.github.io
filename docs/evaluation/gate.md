@@ -47,13 +47,19 @@ EVAL_KEY_CANDIDATE=... EVAL_KEY_RETEST=... EVAL_KEY_JUDGE=... \
 | `incomplete` | 2 | the run finished with samples missing |
 | `cancelled` | 2 | the run was cancelled |
 
+A door that answers `503 guardrail_unavailable` (its guardrail cannot be asked) is not retried by the gate: the run is
+an `error` at once, its `why` naming the unavailable guardrail, whatever the scores. An outage is never a verdict. A
+subject past its deadline is not run: its `error` says `withdrawn: deadline YYYY-MM-DD passed` (move its
+`stale_until`, or `evals.changed`, forward to re-test it).
+
 Only `passed` supports approval, and a problem with the run is never recorded as a quality failure. Every outcome is
 recorded: an evidence JSON and a summary, committed through the bot PR. When the evidence cannot be stored, the exit is
 2, the job's log line (`llm eval gate`, `evidence_stored: false`) carries the summary, and an alert fires.
 
 **The evidence** (`gs://<bucket>/evidence/<subject>/<run id>/`): the `.eval` logs, `evidence.json`, and
 `summary/<path in the settings>`. `evidence.json` (format 1) holds `uri`, `subject`, `alias`, `model`, `provider_model`,
-`door`, `settings_digest`, `suite_digest`, `commit`, `gateway_version`, `litellm_version`, `inspect_version`,
+`door`, `settings_digest`, `suite_digest`, `commit`, `gateway_version`, `litellm_version` (the version the door runs, which the door's filter names in an
+`X-LiteLLM-Version` header; else the runner's `LITELLM_VERSION`; else null), `inspect_version`,
 `guardrail` (`{adapter, rule_set}`), `judge` (`{alias, model}`), `keys` (names only), `evaluation_type`, `trigger`,
 `run_id`, `previous_summary`, `when`, `status`, `failure_category`, `why`, `tasks` (a part of the suites, or null),
 `cost_usd` and `tokens` (`{candidate, judge}`), and `runs` (`[{suite, task, eval_id, log, log_sha256, status, samples,

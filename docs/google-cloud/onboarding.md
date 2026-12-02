@@ -6,7 +6,7 @@ description: "An organisation's settings, apart from the gateway's code: which r
 # The onboarding repository
 
 An organisation's settings live apart from the gateway's code, in a private repository made from the
-[onboarding/](https://github.com/fluxorsoft/onedoorai/tree/v1.1.3/onboarding) template: which release runs, which models
+[onboarding/](https://github.com/fluxorsoft/onedoorai/tree/v1.1.4/onboarding) template: which release runs, which models
 and places are allowed, and one file per team. Nothing in it is code.
 
 Keep it **private**: its settings name projects, and its workflow logs show them.
@@ -49,6 +49,12 @@ through a candidate, its approval, a re-test and the scorecard.
 **On GitHub Free**, private repositories have no environments and no branch protection. Run the bootstrap with
 `GITHUB_ENVIRONMENT=""`, set `environment: ""` in `deploy.yml`, and put the variables on the repository: keyless sign-in
 then works only from `main`, so **anyone who can write to `main` can deploy**. Keep that list short, or use a paid plan.
+
+**A moved repository.** Run `bootstrap.sh` again with the new `GITHUB_REPO` (or another `GITHUB_ENVIRONMENT`). Since
+1.1.4 it replaces the identity provider's condition and says what it trusted and what it trusts now: always exactly one
+repository with its environment (or its `main` branch), never wider. The deployer's binding for the old repository
+stays, inert (the provider refuses that repository's tokens), and the run prints the command that removes it; with
+`REMOVE_OLD_BINDING=1` the same run removes it.
 
 ## How a team joins
 

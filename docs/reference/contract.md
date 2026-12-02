@@ -42,6 +42,7 @@ them.
 | 403 | a model the team may not use | | check the model name |
 | 422 | the budget is spent | `budget` | stop |
 | 429 | too fast, or an agent's task has made its `calls_per_task` | `calls_per_task` for the latter | wait and retry; or start a new task |
+| 503 | the safety check could not be asked (the guardrail is unreachable, failing or too slow): the call is refused, never let through (since 1.1.4; 1.1.3 answered 500) | `blocked`, then the guardrail and `guardrail_unavailable` (section 3); the error's `type` is `guardrail_unavailable` | wait and retry later; an evaluator should not retry it at once |
 | 5xx | the door or a model is failing | | wait and retry |
 
 The gateway may say more, but it always says at least these words, so that checks and apps can rely on them. A refused tool call
@@ -60,7 +61,14 @@ words `blocked by`; never the words that matched:
 Content blocked by Model Armor (modelarmor: sdp, pi_and_jailbreak)
 Response blocked by Model Armor (modelarmor: rai.dangerous)
 Content blocked by Model Armor (modelarmor: a filter was not run)
+Content blocked by Model Armor (modelarmor: guardrail_unavailable)
 ```
+
+The last is the refusal when the guardrail could not be asked at all (unreachable, an error, no answer in time): it is
+answered at once with `503` and the error type `guardrail_unavailable`, on questions, answers and streamed answers
+alike, so it is told apart from a match (`400`) without parsing words; the call is still refused. A guardrail
+adapter's own refusal names the adapter once (`Content blocked by model-armor (model-armor: ...)`; 1.1.3 named it twice
+when the check failed).
 
 Model Armor's filters are named `rai` (with its category, as `rai.dangerous`, `rai.harassment`, ...), `sdp`,
 `pi_and_jailbreak`, `malicious_uris`, `csam` and `virus_scan`. An evaluation can count refusals by filter from these
@@ -104,9 +112,23 @@ One line per call, `message: "llm usage"`, field `llm_usage`. Never the question
 | `project`, `location` | 1 | where the model ran and was billed |
 | `input_tokens`, `output_tokens`, `cost_usd`, `seconds` | 1 | what it took |
 | `error`, `error_code` | 1 | why it failed |
-| `filters` | 2 (1.1.3) | for a guardrail's refusal: what the refusal named (the matched filters, such as `sdp` or `rai.dangerous`, or why the check did not count); otherwise null. Never the words |
+| `filters` | 2 (1.1.3) | for a guardrail's refusal: what the refusal named (the matched filters, such as `sdp` or `rai.dangerous`, or why the check did not count); otherwise null, and null for `guardrail_unavailable` (no filter ran). Never the words |
+| `usage_known`, `usage_from`, `usage_estimate` | 2 (1.1.4) | only on the record of a streamed answer the guardrail refused: whether its tokens and cost are known, and from where: `provider` (the provider's own counts, thinking tokens included: the door asks for them with `stream_options.include_usage` on every streamed chat, and takes that chunk out of the answer of a caller who did not ask for it) or, only when no counts arrived, `tokenizer` with `usage_estimate: true` (counted from the held answer with LiteLLM's local tokenizer, after the refusal went: it cannot count what never reached the stream as words, such as a model's thinking); `usage_known: false` with zeros when neither could count them |
 
 A reader of version 1 ignores the newer fields.
+
+Where the records go (since 1.1.4): the line on stdout, as always (Cloud Logging copies it to BigQuery on the Google
+Cloud edition); and, where the deployment sets `COST_SINK` to another cost sink (`postgres`), also that sink, with the
+same fields. The record itself is unchanged. A cost sink's reader (`query`, as the gate and the dashboard use it) gives
+each record back with `_at`, the time it was written; `_at` is the reader's, not a field of the record. A cost sink may
+also add the records up itself (`aggregate(kind, team=, since=, prefixes=)`, optional, since 1.1.4; `bigquery` and
+`postgres` have it): `refusals` gives `{team, filter, calls}` for refused calls (a 503 `guardrail_unavailable` counts
+under that name), and `by_task_prefix` gives `{prefix, calls, cost_usd, unknown, clouds}` per eval id (the task id's
+first part), for the prefixes asked. A sink without it is read with `query` and added up by the reader, with the same
+results.
+
+A call refused at the key (`401`, `403`: before LiteLLM sets the call up) keeps its `task`, `agent` and `acting_for` in
+its record (since 1.1.4): the request filter's values are read from the request itself.
 
 A failed call has one record (`ok: false`), whole or streamed, including a call the provider refused (a 429 when it is
 over its limit). A refusal by the safety check is recorded as before, and so is a streamed answer the safety check held and
@@ -141,6 +163,12 @@ reads only schema 2 refuses them rather than ignoring them:
 | team model | `suite`, `stale_until` | the team's own suite for this model, run in addition to the model's suites (untested on an alias that keeps its model: a warning, it serves; moved to another model: a pass for the configuration after the move first); its deadline when stale (when rejected: if that date falls after its grace period) |
 | eval team | `eval_keys: {candidate, retest, judge, redteam}` | each `{models: "*candidates", "*approved" or [the team's models], budget_usd}`, made by the key step |
 | catalogue | `adapters: {model_provider, guardrail, identity, cost_sink, evidence_store}` | the adapter of each kind, by name (`gcs`) or `{name, ...settings}`; a kind not named gets the Google Cloud adapter (`vertex`, `model-armor`, `google`, `bigquery`, `gcs`), as before. A name this release does not install is refused |
+
+At any schema (since 1.1.4), off by default:
+
+| Where | Field | Meaning |
+|---|---|---|
+| catalogue | `keys_follow_team: true` | the key step keeps every existing team, person and agent key's model list in step with the team file: a model given to the team (say, by an approval) is added, one taken away is removed. Never a candidate, never a withdrawn model, never an empty list (a key the team file leaves with no model to call is left as it is); an agent key keeps its metadata. Not set or `false`: a key keeps the models it was made with, as since 1.1 (only withdrawn models leave it and come back) |
 
 The rules a plan checks, each refusal naming its reason:
 
@@ -196,7 +224,7 @@ The rules a plan checks, each refusal naming its reason:
    "judge": {"alias": "evals-judge", "model": "gemini-3.1-flash-lite"}, "suite_digest": "sha256:...",
    "previous_summary": null, "evidence": "gs://<bucket>/evidence/gemini-3.5-flash/<run id>/evidence.json",
    "evidence_sha256": "...", "logs": [{"uri": "gs://.../x.eval", "sha256": "..."}],
-   "when": "2026-12-15T10:00:00+00:00", "gateway_version": "1.1.3"}
+   "when": "2026-12-15T10:00:00+00:00", "gateway_version": "1.1.4"}
   ```
 
   `evaluation_type` is `qualification` (not approved before) or `retest`; `trigger` is `new_model`, `suite_changed`,
@@ -224,3 +252,12 @@ LiteLLM, which lists only the calling key's models, and answers with each model'
 could hold a project or a place). Without a key the answer is `401`; a query string (`?litellm_model_id=`) is refused;
 any other error is the status with `model facts are not available`. `/model/info`, `/key/info` and `/team/info` stay
 closed.
+
+## 10. The dashboard's API
+
+Since 1.1.4, where the dashboard runs ([the dashboard](../dashboard/index.md)): JSON over `GET` only, behind the same sign-in as its
+pages, at `/api/catalogue`, `/api/models/<name>`, `/api/runs`, `/api/runs/<eval id>`, `/api/approvals`,
+`/api/guardrails`, `/api/guardrails/<team>`, `/api/quality-per-pound`, `/api/retirements`,
+`/api/samples/<eval id>/<sample uuid>`, `/api/evidence/<store folder>`, `/api/adapters`, and `/healthz` without sign-in.
+Nothing can be written through it. Answers may gain fields; a reader ignores the ones it does not know. The evidence it
+shows is the evidence JSON and the summaries as stored (section 8), unchanged.

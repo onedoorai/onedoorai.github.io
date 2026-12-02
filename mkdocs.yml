@@ -1,14 +1,14 @@
 site_name: OneDoorAI
 site_url: https://onedoorai.github.io/
 site_description: >-
-  OneDoorAI: one governed door to the language models your teams use. A governed platform around LiteLLM, with
+  OneDoorAI: one governed door for your teams' AI models. A governed platform around LiteLLM, with
   governed evaluation through Inspect. Open source, Apache-2.0.
 site_author: Fluxor Software
 repo_url: https://github.com/fluxorsoft/onedoorai
 repo_name: fluxorsoft/onedoorai
 edit_uri: ""
 copyright: >-
-  OneDoorAI is open source (<a href="https://github.com/fluxorsoft/onedoorai/blob/v1.1.3/LICENSE">Apache-2.0</a>).
+  OneDoorAI is open source (<a href="https://github.com/fluxorsoft/onedoorai/blob/v1.1.4/LICENSE">Apache-2.0</a>).
   Made by <a href="https://getpipewright.dev/">Fluxor Software</a>.
   <a href="https://getpipewright.dev/contact.html">Contact</a>.
 
@@ -115,6 +115,10 @@ nav:
       - The retirement re-test: evaluation/retest.md
       - End to end: evaluation/end-to-end.md
       - Notes: evaluation/notes.md
+  - OneDoorAI dashboard:
+      - dashboard/index.md
+      - Sign-in and running it: dashboard/running.md
+      - Data, security and cost: dashboard/security.md
   - Reference:
       - reference/index.md
       - The contract: reference/contract.md

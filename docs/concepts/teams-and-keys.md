@@ -42,6 +42,21 @@ places it may run. [Rules as files](rules-as-files.md) shows a whole team file.
 Keys are never in Terraform state or plans. When a key is removed, the key step also disables the secret versions that
 held it, so its value can no longer be read.
 
+## Keys that follow the team file
+
+A key's model list is the team's models when the key is made. Since 1.1.4, `keys_follow_team: true` in the catalogue
+(off by default, any settings schema) makes the key step keep every existing team, person and agent key in step with
+the team file on every deploy: a model given to the team (by an approval, say) reaches its existing keys, and one taken
+away leaves them, with no new key. The step's line for each key says what it `added` and `taken_away`.
+
+- Candidates and withdrawn models never go on these keys.
+- No key is ever given an empty list (LiteLLM reads an empty list as every model): a key the team file leaves with no
+  model to call is left as it is, and the line says so.
+- An agent key keeps its metadata. Eval keys and keys made by hand are not touched.
+- A plan (`MODE=plan`) reports a key out of step as a difference.
+
+Without the switch, keys keep the models they were made with, as since 1.1.
+
 ## Budgets and limits
 
 Each team has a monthly budget and request and token limits per minute. A call over the budget gets `422`

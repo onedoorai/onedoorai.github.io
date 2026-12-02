@@ -1,13 +1,13 @@
 ---
 title: "OneDoorAI"
-description: "One governed door to the language models your teams use. A governed platform around LiteLLM, with governed evaluation through Inspect."
+description: "One governed door for your teams' AI models. A governed platform around LiteLLM, with governed evaluation through Inspect and a read-only dashboard."
 hide:
   - toc
 ---
 
 <div class="od-hero" markdown>
 
-# One governed door to every model your teams use
+# One governed door for your teams' AI models
 
 ![Apps, agents and Inspect evaluations send every model call through OneDoorAI: the request is checked, LiteLLM routes it under the team's key, budget and limits, the model answers, the answer is checked before anyone sees it, and every call leaves a usage record; evaluation evidence is kept write-once.](assets/how-it-works.svg){ loading=lazy }
 
@@ -21,6 +21,23 @@ every call leaves a usage record, and new models are approved on evidence from <
 [GitHub](https://github.com/fluxorsoft/onedoorai){ .md-button }
 
 </div>
+
+<div class="od-shots">
+<figure>
+<a href="dashboard/#the-catalogue"><img src="assets/images/dashboard/catalogue.png" alt="The OneDoorAI dashboard's catalogue: each team's aliases and models with their cloud, status, evidence state, latest verdict, owner and region"></a>
+<figcaption>The catalogue: which model serves which team, and on what evidence.</figcaption>
+</figure>
+<figure>
+<a href="dashboard/#one-run"><img src="assets/images/dashboard/run.png" alt="One eval run in the dashboard: the model, judge, guardrail, keys, versions, settings commit, cost split, evidence location and each sample's score"></a>
+<figcaption>One eval run: model, judge, versions, cost and every sample's score.</figcaption>
+</figure>
+<figure>
+<a href="dashboard/#guardrails"><img src="assets/images/dashboard/guardrails.png" alt="The guardrail scorecard in the dashboard: attacks stopped and false refusals per team, their trend, and the refusals at the door"></a>
+<figcaption>Guardrails: attacks stopped and false refusals per team.</figcaption>
+</figure>
+</div>
+
+<p class="od-caption">The <a href="dashboard/">OneDoorAI dashboard</a>, new in 1.1.4, with demo data.</p>
 
 ```bash
 pip install onedoorai
@@ -75,6 +92,13 @@ OneDoorAI is not affiliated with BerriAI, Google or the UK AI Security Institute
     on evidence stored write-once, through reviewed pull requests.
     [Governed evaluation](concepts/governed-evaluation.md)
 
+-   **A read-only dashboard**
+
+    ---
+
+    The catalogue, every eval run, approvals, guardrails, quality per pound and retirements, in plain words, on any
+    screen. It writes nothing. [The OneDoorAI dashboard](dashboard/index.md)
+
 -   **Adapters, with honest levels**
 
     ---
@@ -95,9 +119,11 @@ OneDoorAI is not affiliated with BerriAI, Google or the UK AI Security Institute
 
 ## What is in the release
 
-OneDoorAI 1.1.3 has one edition, for **Google Cloud**: LiteLLM on Cloud Run in two regions behind one private address,
+OneDoorAI 1.1.4 has one edition, for **Google Cloud**: LiteLLM on Cloud Run in two regions behind one private address,
 Gemini on Vertex AI in each team's own project, Model Armor on every message and every answer, keys in Secret Manager,
-the usage record in BigQuery, and delivery by GitHub Actions with no stored passwords.
+the usage record in BigQuery, and delivery by GitHub Actions with no stored passwords. The read-only
+[dashboard](dashboard/index.md) is a switch of that edition, and also runs in Compose with PostgreSQL for the usage
+records and a folder for the evidence.
 [The Google Cloud edition](google-cloud/index.md) describes it, and [the contract](reference/contract.md) says what any
 edition must provide.
 

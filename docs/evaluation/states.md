@@ -14,7 +14,7 @@ description: "Approved, stale, rejected and pending: what each means, how long a
 
 A stale model's deadline is the model's (or team model's) `stale_until: "YYYY-MM-DD"`, else `evals.changed` plus
 `evals.stale_days` (14 by default). Write `changed`, to the day, in the pull request that changes a model's suites, the
-judge or a model's provider model: the onboarding plan compares the pull request with its base and refuses it unless
+task or sample files they name (since 1.1.4), the judge or a model's provider model: the onboarding plan compares the pull request with its base and refuses it unless
 `evals.changed` is set, or moved to another date, in the same change ("set evals.changed to today's date"). The plan
 reads dates from the settings, so it gives the same answer wherever it runs. Every plan warns with each stale model and
 its deadline.

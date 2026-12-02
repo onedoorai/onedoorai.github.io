@@ -18,6 +18,10 @@ PROJECT=my-gateway TEAM_PROJECTS="orders-project support-project" GITHUB_REPO=ow
   REGION=europe-west2 clouds/gcp/scripts/bootstrap.sh
 ```
 
+It is safe to run again with the same settings. Since 1.1.4 it also enables Identity-Aware Proxy and makes its service
+agent, for the [dashboard](../dashboard/running.md#on-google-cloud); run with another `GITHUB_REPO`, the identity
+provider trusts only the new repository ([a moved repository](onboarding.md#set-up)).
+
 ## 2. The GitHub environment
 
 In GitHub, create the environment **`gateway`**: allow only the `main` branch, add reviewers, and set these variables
@@ -28,7 +32,7 @@ In GitHub, create the environment **`gateway`**: allow only the `main` branch, a
 | `GCP_PROJECT`, `GCP_IDENTITY`, `GCP_PROVIDER` | printed by the bootstrap |
 | `GCP_REGION` | `europe-west2` |
 | `SETTINGS_DIR` | `settings/mycompany` (default `settings/example`) |
-| `PLATFORM_TFVARS` | JSON of [clouds/gcp/platform/variables.tf](https://github.com/fluxorsoft/onedoorai/blob/v1.1.3/clouds/gcp/platform/variables.tf): `{"domain": "llm.example.internal", "alert_email": "llm-team@example.com", "admin_members": ["group:llm-admins@example.com"]}` |
+| `PLATFORM_TFVARS` | JSON of [clouds/gcp/platform/variables.tf](https://github.com/fluxorsoft/onedoorai/blob/v1.1.4/clouds/gcp/platform/variables.tf): `{"domain": "llm.example.internal", "alert_email": "llm-team@example.com", "admin_members": ["group:llm-admins@example.com"]}` |
 | `APP_MEMBERS` | JSON: who may open the example apps |
 | `EXAMPLE_PROJECTS` | only with the example settings: `{"orders-project-id": "...", "support-project-id": "..."}` |
 
@@ -72,7 +76,7 @@ curl https://llm.internal.example.com/v1/chat/completions \
 ```
 
 The app reads its key from the secret in its own project. The two example apps
-([apps/app.py](https://github.com/fluxorsoft/onedoorai/blob/v1.1.3/apps/app.py)) run in two different projects:
+([apps/app.py](https://github.com/fluxorsoft/onedoorai/blob/v1.1.4/apps/app.py)) run in two different projects:
 
 | Order reader (team orders) | Support chat (team support) |
 |---|---|

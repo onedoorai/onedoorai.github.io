@@ -15,6 +15,7 @@ the answer.
 | `input_tokens`, `output_tokens`, `cost_usd`, `seconds` | what it took |
 | `ok`, `error`, `error_code` | whether it succeeded, and why not |
 | `filters` | for a guardrail's refusal, the filters it named (since 1.1.3) |
+| `usage_known`, `usage_from`, `usage_estimate` | for a streamed answer the guardrail refused: whether its tokens and cost are known, and from where (since 1.1.4) |
 | `task` | the task id from `X-Task-Id`, when given |
 | `agent`, `acting_for` | the agent that called, and the person it acted for |
 | `tool`, `tool_server` | for a tool server call, the tool and its server |
@@ -26,7 +27,23 @@ the answer.
 
 A failed call has one record (`ok: false`), whole or streamed, including a call the provider refused (a 429 when it is
 over its limit) and a streamed answer the guardrail held and refused: the model was called, so the record carries its
-tokens when the answer gave them. A streamed failure's record has the same shape as a whole one's.
+tokens when the answer gave them. A streamed failure's record has the same shape as a whole one's. A call refused at the
+key (401, 403) keeps its `task`, `agent` and `acting_for` (since 1.1.4).
+
+## Real counts on refused streams
+
+Since 1.1.4 the door asks the provider for its usage at the end of every streamed chat (`stream_options:
+{"include_usage": true}`, added to the caller's own `stream_options`). So a streamed answer the guardrail refused is
+recorded with the provider's own counts, thinking tokens included (`usage_from: "provider"`). A caller who did not ask
+for usage never sees that chunk: the door takes it out of the answer. Only when no counts arrive is the held answer
+counted with LiteLLM's local tokenizer after the refusal has gone (`usage_from: "tokenizer"`, `usage_estimate: true`:
+an estimate that cannot see thinking tokens); `usage_known: false` with zeros when neither could count it.
+
+## Where the records go
+
+The line on standard output, always. In the Google Cloud edition, Cloud Logging copies it to BigQuery. Since 1.1.4 a
+deployment can also send each record to PostgreSQL (`COST_SINK=postgres`): the same fields, written on a background
+thread, so the database never holds up or fails a call ([adapters](adapters.md#postgresql-and-files-for-any-machine)).
 
 ## Cost by team, person and task
 

@@ -42,6 +42,19 @@ Content blocked by Model Armor (modelarmor: a filter was not run)
 An app should show the message and not parse more than the word `blocked`. An evaluation can count refusals by filter.
 The usage record keeps the filters too, in its `filters` field.
 
+## When the guardrail cannot be asked
+
+Since 1.1.4, when the guardrail is unreachable, failing or too slow, the door refuses the call at once with `503` and
+the error type `guardrail_unavailable`, on questions, answers and streamed answers alike:
+
+```
+Content blocked by Model Armor (modelarmor: guardrail_unavailable)
+```
+
+The call is still refused, never let through. The status code tells it apart from a match (`400`) without parsing
+words: an app should wait and retry later, and the eval gate does not retry it but records the run as an `error` that
+names the unavailable guardrail. (1.1.3 answered `500` here.)
+
 ## Rules per team
 
 Named rule sets in the catalogue, chosen by a team, change the guardrail's levels for that team's questions and answers
