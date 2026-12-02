@@ -1,5 +1,5 @@
 ---
-title: "OneDoorAI"
+title: "One governed door for your teams' AI models"
 description: "One governed door for your teams' AI models. A governed platform around LiteLLM, with governed evaluation through Inspect and a read-only dashboard."
 hide:
   - toc
