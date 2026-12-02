@@ -2,7 +2,6 @@
 title: "OneDoorAI"
 description: "One governed door to the language models your teams use. A governed platform around LiteLLM, with governed evaluation through Inspect."
 hide:
-  - navigation
   - toc
 ---
 
