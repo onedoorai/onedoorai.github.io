@@ -12,7 +12,7 @@ hide:
 <p class="od-lede">OneDoorAI gives every team in an organisation one private address for calling language models. A
 central team decides, in files that are reviewed like code, which teams may use which models, where the calls run and
 who pays, what each team may spend, and what happens when a place is down. Every question and every answer is checked,
-every call leaves a usage record, and new models are approved on evidence.</p>
+every call leaves a usage record, and new models are approved on evidence from [Inspect](https://inspect.aisi.org.uk/) evaluations.</p>
 
 [Quickstart](quickstart.md){ .md-button .md-button--primary }
 [Concepts](concepts/index.md){ .md-button }
@@ -64,11 +64,13 @@ OneDoorAI is not affiliated with BerriAI, Google or the UK AI Security Institute
     One usage record per call: who, which model, where, tokens, cost and why it failed. Never the question or the
     answer. [Usage records](concepts/usage-records.md)
 
--   **Governed evaluation**
+-   **Governed evaluation with Inspect**
 
     ---
 
-    Models are approved for one evaluation configuration, on evidence stored write-once, through reviewed pull requests.
+    Models are tested with [Inspect](https://inspect.aisi.org.uk/), the open-source evaluation framework from the UK AI
+    Security Institute, through the same door they will run through. They are approved for one evaluation configuration,
+    on evidence stored write-once, through reviewed pull requests.
     [Governed evaluation](concepts/governed-evaluation.md)
 
 -   **Adapters, with honest levels**

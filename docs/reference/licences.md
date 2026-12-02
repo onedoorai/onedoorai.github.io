@@ -1,6 +1,6 @@
 ---
 title: "Licences"
-description: "OneDoorAI's licence, LiteLLM's, the runner's Terraform, and the fonts of this site."
+description: "OneDoorAI's licence, LiteLLM's, Inspect's, the runner's Terraform, and the fonts of this site."
 ---
 
 # Licences
@@ -11,6 +11,9 @@ description: "OneDoorAI's licence, LiteLLM's, the runner's Terraform, and the fo
   without an agreement with BerriAI. OneDoorAI does not use it, so
   [the gateway image](https://github.com/fluxorsoft/onedoorai/blob/v1.1.3/gateways/litellm/gateway/Dockerfile) leaves it
   out.
+- **Inspect** (`inspect_ai`) is MIT, from the [UK AI Security Institute](https://inspect.aisi.org.uk/). OneDoorAI's
+  governed evaluation runs Inspect's own tasks and scorers through the door, and installs it with
+  `pip install "onedoorai[inspect]"`; tasks from Inspect Evals (`inspect_evals`, MIT) can be used in suites.
 - **The runner image** includes Terraform (Business Source License 1.1).
 - **This site** is built with [MkDocs](https://www.mkdocs.org/) and [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/)
   (MIT). Its fonts, Space Grotesk and JetBrains Mono, are served from the site itself under the
