@@ -67,7 +67,8 @@ dashboard images install exactly 0.3.292.
 | `ghcr.io/fluxorsoft/onedoorai/door-gpu` | the same for an NVIDIA GPU: built and published, not tested live on a GPU; T4 speed measured separately ([the GPU profile](../open-edition/gpu.md)) |
 | `ghcr.io/fluxorsoft/onedoorai/runner-open` | the open edition's jobs and eval gate |
 
-They are signed. Verify with cosign 3 or newer:
+They are signed. The open edition's `open/compose.yaml` names OneDoorAI's images by version tag (`1.1.5`) and the
+third-party images by digest. Verify with cosign 3 or newer:
 
 ```bash
 cosign verify ghcr.io/fluxorsoft/onedoorai/gateway:1.1.5 \

@@ -1,6 +1,7 @@
 # onedoorai.github.io
 
-The documentation site of [OneDoorAI](https://github.com/fluxorsoft/onedoorai), built with MkDocs and Material for MkDocs.
+The documentation site of [OneDoorAI](https://github.com/fluxorsoft/onedoorai), a governed LLM gateway and eval gate, built
+on LiteLLM and Inspect, that runs anywhere. Built with MkDocs and Material for MkDocs.
 
 ```bash
 python -m venv .venv && .venv/bin/pip install -r requirements.txt   # Windows: .venv\Scripts\pip

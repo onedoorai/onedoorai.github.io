@@ -1,13 +1,16 @@
 ---
 title: "Get started with the open edition"
-description: "Set up the open edition on one Linux VM: setup.sh, the settings apply, Compose, allowing links, and the first teams and keys."
+description: "The open edition in short, on any Linux machine with Docker: setup.sh, the settings apply, Compose, allowing links, and the first teams and keys."
 ---
 
 # Get started
 
+The short version. For the differences between a cloud VM, your own servers, a workstation and a GPU machine, and
+every step with its checks, see [install anywhere](install.md).
+
 ## Before you start
 
-- **A Linux VM** with Docker Engine and the Compose plugin, Terraform 1.11 or later, and Git. Size:
+- **A Linux machine** (a VM or a server) with Docker Engine and the Compose plugin, Terraform 1.11 or later, and Git. Size:
     - the standard door with Ollama and a small model: 4 vCPU and 16 GB of memory;
     - the classifier on the CPU: about 3 GB more memory, and seconds per call;
     - disk: 30 GB, or 40 GB with the classifier image.
@@ -40,8 +43,11 @@ docker compose exec ollama ollama pull qwen3:0.6b && docker compose exec ollama 
 
 - `open/.env` (0600): the profiles (`COMPOSE_PROFILES=standard,ollama`), LiteLLM's master and salt keys, the database
   password and the evidence bucket's name;
-- `open/secrets/` (0700): the usage records' writer and reader passwords and connection strings, and the evidence
-  store's access key;
+- `open/secrets/` (0700; its files 0644 inside the closed folder, as each is mounted into a container that runs as its
+  own user): the usage records' writer and reader passwords and connection strings, and two evidence keys for
+  SeaweedFS (`secrets/seaweedfs-s3.json`): the runner's (`evidence-access-key`, `evidence-secret-key`: Read, Write,
+  List, Admin) and the dashboard's own (`dashboard-evidence-access-key`, `dashboard-evidence-secret-key`: Read and List
+  only);
 - `open/keys/` (0700, owned by the containers' user 65532): the [key store](key-store.md).
 
 The Gemini API key goes into the key store as [the platform's own key](key-store.md#the-platforms-own-keys).

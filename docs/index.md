@@ -1,22 +1,25 @@
 ---
-title: "One governed door for your teams' AI models"
-description: "One governed door for your teams' AI models. A governed platform around LiteLLM, with governed evaluation through Inspect and a read-only dashboard."
+title: "A governed LLM gateway and eval gate"
+description: "OneDoorAI: a governed LLM gateway and eval gate, built on LiteLLM and Inspect, that runs anywhere: on Google Cloud or any Linux machine with Docker. One governed door for your teams' AI models."
 hide:
   - toc
 ---
 
 <div class="od-hero" markdown>
 
-# One governed door for your teams' AI models
+# A governed LLM gateway and eval gate that runs anywhere
 
 ![Apps, agents and Inspect evaluations send every model call through OneDoorAI: the request is checked, LiteLLM routes it under the team's key, budget and limits, the model answers, the answer is checked before anyone sees it, and every call leaves a usage record; evaluation evidence is kept write-once.](assets/how-it-works.svg){ loading=lazy }
 
-<p class="od-lede">OneDoorAI gives every team in an organisation one private address for calling language models. A
-central team decides, in files that are reviewed like code, which teams may use which models, where the calls run and
+<p class="od-lede">One governed door for your teams' AI models, built on <a href="https://github.com/BerriAI/litellm">LiteLLM</a>
+and <a href="https://inspect.aisi.org.uk/">Inspect</a>, on Google Cloud or any Linux machine with Docker. OneDoorAI gives
+every team in an organisation one private address for calling language models. A central team decides, in files that are reviewed like code, which teams may use which models, where the calls run and
 who pays, what each team may spend, and what happens when a place is down. Every question and every answer is checked,
-every call leaves a usage record, and new models are approved on evidence from <a href="https://inspect.aisi.org.uk/">Inspect</a> evaluations.</p>
+every call leaves a usage record, and new models pass an eval gate: they are approved on evidence from Inspect
+evaluations, stored write-once.</p>
 
 [Quickstart](quickstart.md){ .md-button .md-button--primary }
+[Install on any Linux machine](open-edition/install.md){ .md-button }
 [Concepts](concepts/index.md){ .md-button }
 [GitHub](https://github.com/fluxorsoft/onedoorai){ .md-button }
 
@@ -43,13 +46,20 @@ every call leaves a usage record, and new models are approved on evidence from <
 pip install onedoorai
 ```
 
-## A governed platform around LiteLLM
+## A gateway and an eval gate, built on LiteLLM and Inspect
 
-OneDoorAI runs [LiteLLM](https://github.com/BerriAI/litellm), the open-source gateway, and builds the governance around
-it: a request filter in front of it, a guardrail that reads everything or refuses the call, rules as files checked on
-every pull request, keys written only to each team's own secret, a usage record per call that never holds the words,
-and governed evaluation of models through [Inspect](https://inspect.aisi.org.uk/). It does not replace LiteLLM or
-compete with it: it is the platform a central team puts around it.
+OneDoorAI is two things a central team needs, built on two open-source engines:
+
+- **A governed LLM gateway.** It runs [LiteLLM](https://github.com/BerriAI/litellm), the open-source gateway, and builds
+  the governance around it: a request filter in front of it, a guardrail that reads everything or refuses the call,
+  rules as files checked on every pull request, keys written only to each team's own key store, and a usage record per
+  call that never holds the words.
+- **An eval gate.** It runs [Inspect](https://inspect.aisi.org.uk/), the open-source evaluation framework, through the
+  same door: the gate that approves a model on evidence stored write-once, the guardrail scorecard, and the re-test when
+  a model retires.
+
+It does not replace LiteLLM or Inspect: it is the platform a central team puts around them. It runs on Google Cloud, or
+on any Linux machine with Docker: a VM in any cloud, servers on your own premises, a workstation.
 
 OneDoorAI is not affiliated with BerriAI, Google or the UK AI Security Institute.
 
@@ -83,7 +93,7 @@ OneDoorAI is not affiliated with BerriAI, Google or the UK AI Security Institute
     One usage record per call: who, which model, where, tokens, cost and why it failed. Never the question or the
     answer. [Usage records](concepts/usage-records.md)
 
--   **Governed evaluation with Inspect**
+-   **An eval gate with Inspect**
 
     ---
 
@@ -92,13 +102,13 @@ OneDoorAI is not affiliated with BerriAI, Google or the UK AI Security Institute
     on evidence stored write-once, through reviewed pull requests.
     [Governed evaluation](concepts/governed-evaluation.md)
 
--   **Runs on one VM too**
+-   **Runs anywhere**
 
     ---
 
-    The open edition runs on any Linux VM with Docker Compose, with no cloud project: the same settings and rules, an
-    open-source guardrail on every question and answer, and write-once evidence in S3-compatible storage.
-    [Open edition](open-edition/index.md)
+    The open edition runs on any Linux machine with Docker Compose, with no cloud project: the same settings and rules,
+    an open-source guardrail on every question and answer, and write-once evidence in S3-compatible storage.
+    [Install it](open-edition/install.md)
 
 -   **A read-only dashboard**
 
@@ -111,7 +121,8 @@ OneDoorAI is not affiliated with BerriAI, Google or the UK AI Security Institute
 
     ---
 
-    Providers, guardrails, identity, cost and evidence are adapters chosen by name. Each says how it was last proven.
+    Providers, guardrails, identity, cost, evidence and key stores are adapters chosen by name. Each says how it was
+    last proven.
     [Adapters and levels](concepts/adapters.md)
 
 </div>
@@ -127,16 +138,20 @@ OneDoorAI is not affiliated with BerriAI, Google or the UK AI Security Institute
 
 ## What is in the release
 
-OneDoorAI 1.1.5 has two editions, from the same settings files and the same rules:
+OneDoorAI 1.1.5 has two editions, from the same settings files and the same rules. Google Cloud is the most complete;
+the open edition runs anywhere else:
 
 - **[Google Cloud](google-cloud/index.md)**: LiteLLM on Cloud Run in two regions behind one private address, Gemini on
   Vertex AI in each team's own project, Model Armor on every message and every answer, keys in Secret Manager, the
-  usage record in BigQuery, and delivery by GitHub Actions with no stored passwords.
-- **[Open](open-edition/index.md)** (new in 1.1.5): one Linux VM with Docker Compose and no cloud project. The door
+  usage record in BigQuery, the dashboard behind Identity-Aware Proxy, and delivery by GitHub Actions with no stored
+  passwords.
+- **[Open](open-edition/index.md)** (new in 1.1.5): any Linux machine with Docker Compose, and no cloud project: a VM
+  in any cloud, an on-premises or bare-metal server, a workstation, or a machine with an NVIDIA GPU. The door
   checks every question and answer with the open guardrail (a rule check and Presidio, plus a prompt-injection
   classifier when you choose it); models through the Gemini API and Ollama; usage records in PostgreSQL; evidence
-  write-once in SeaweedFS or Cloudflare R2. What we measured to choose its defaults is public:
-  [guardrail findings](open-edition/guardrail-findings.md).
+  write-once in SeaweedFS or Cloudflare R2. It was tested live on a cloud Linux VM (4 vCPU, 16 GB, no GPU).
+  What we measured to choose its defaults is public: [guardrail findings](open-edition/guardrail-findings.md).
+  [Install it](open-edition/install.md), step by step.
 
 The read-only [dashboard](dashboard/index.md) runs with either. [The contract](reference/contract.md) says what any
 edition must provide.

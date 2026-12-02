@@ -97,6 +97,8 @@ Set the app's time limit above the failover time: the sum of `timeout_seconds` f
 
 - [Concepts](concepts/index.md): the door, teams, keys, rules as files, guardrails, usage records, evaluation and
   adapters.
+- [Install the open edition anywhere](open-edition/install.md): any Linux machine with Docker, a VM in any cloud, your
+  own servers or a GPU machine, with real models, the open guardrail and write-once evidence.
 - [Deploy the Google Cloud edition](google-cloud/deploy.md): two regions, one private address, teams in their own
   projects.
 - [Evaluate through the door with Inspect](evaluation/index.md), including on the local Compose.

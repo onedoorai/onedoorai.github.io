@@ -11,7 +11,7 @@ description: "Where the OneDoorAI dashboard's data comes from, what it may read,
 |---|---|---|---|
 | Settings (catalogue, team files, evidence summaries) | files | baked into the image at deploy time | a mounted folder |
 | Their history in Git | `git log` and `git show` only, or a history file | a history file baked in at deploy time | a mounted clone or mirror |
-| Evidence (evidence JSON, `.eval` logs) | the evidence store's `list` and `get` | `gcs` | `files` |
+| Evidence (evidence JSON, `.eval` logs) | the evidence store's `list` and `get` | `gcs` | `files`, or `s3` (the open edition) |
 | Usage records | the cost sink's `query`, and its `aggregate` when it has one | `bigquery` | `postgres` |
 | Adapter levels | files | baked in | baked in |
 
@@ -19,12 +19,15 @@ Evidence is write-once, so evidence JSON and `.eval` headers are kept in memory 
 usage records are kept for 60 seconds. Usage records are read for the last 90 days (`DASHBOARD_DAYS`); the sample page
 reads two days around its run. The guardrails and quality pages ask the cost sink for sums (refusals by team and
 filter; the cost of the runs shown), so their answer stays small with a million records. A cost sink without sums is
-read record by record and added up by the dashboard, with the same results. Evidence is read 16 documents at a time.
+read record by record and added up by the dashboard, with the same results. Evidence is read 64 documents at a time
+(since 1.1.5; `DASHBOARD_READERS`).
 
 ## Security
 
 - **Read-only.** Every route is a `GET`. The app reaches the evidence store through `list` and `get`, and the cost sink
-  through `query` and `aggregate`, which only read. It holds no key. Tests prove both.
+  through `query` and `aggregate`, which only read. On Google Cloud it holds no key. On the open edition it holds its
+  own evidence key, which may only read and list, and a database role that may only read (since 1.1.5). Tests prove
+  both.
 - **Words.** Usage records hold none. `.eval` logs hold the suites' samples, which are synthetic or approved data by
   rule; a sample's input, target and answer are shown on the sample page only. Everything shown is escaped.
 - **Headers.** A content security policy (scripts from the dashboard only, no inline script), `X-Frame-Options: DENY`,

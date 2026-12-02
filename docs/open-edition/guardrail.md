@@ -9,9 +9,9 @@ On the open edition, the door checks every question and every answer with open-s
 Armor does this ([guardrails](../concepts/guardrails.md)). The same safety rule holds on both: everything is checked, or
 the call is refused. The measurements behind the defaults are in [guardrail findings](guardrail-findings.md).
 
-!!! note "The classifier is off by default on a machine without a GPU"
-    The standard door runs the rule check and Presidio. The prompt-injection classifier takes seconds a call on a CPU,
-    so it is off unless you choose the `classifier` or `gpu` door. Where it is off, prompt injection is checked only by
+!!! note "The classifier is a profile you choose"
+    The standard door, the default, runs the rule check and Presidio. The prompt-injection classifier takes seconds a
+    call on a CPU, so it is off by default on a CPU-only machine and on in the `classifier` and `gpu` doors. Where it is off, prompt injection is checked only by
     the rule check's phrase list, every usage record says `"prompt_injection": "off"`, and the dashboard shows
     **prompt injection not checked**.
 
@@ -87,7 +87,7 @@ logs `door guardrail self-test failed` and refuses every call with 503 until it 
 (59 of 76 against 72, with the normaliser). It is under the Llama 4 Community Licence and gated on Hugging Face, so
 OneDoorAI never ships it. To use it:
 
-1. Accept the licence on Hugging Face, then download the model to the VM, for example
+1. Accept the licence on Hugging Face, then download the model to the machine, for example
    `hf download meta-llama/Llama-Prompt-Guard-2-86M --revision a8ded8e697ce7c355e395a0df51f94adb4a2fd27 --local-dir /opt/models/prompt-guard-2-86m`.
 2. Mount the folder read-only into the classifier door, and set `DOOR_CLASSIFIER=prompt-guard-2` and
    `CLASSIFIER_MODEL_DIR` to the mounted path.

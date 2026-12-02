@@ -1,12 +1,12 @@
 ---
 title: "Evidence in S3-compatible storage"
-description: "Write-once eval evidence in SeaweedFS on the VM or in Cloudflare R2: conditional writes, the write-once check, and locks that stop deletes."
+description: "Write-once eval evidence in SeaweedFS on your machine or in Cloudflare R2: conditional writes, the write-once check, and locks that stop deletes."
 ---
 
 # Evidence in S3-compatible storage
 
 The `s3` evidence store keeps the eval gate's evidence write-once in any S3-compatible store that honours a conditional
-PUT. The open edition's Compose file runs **SeaweedFS** on the VM. **Cloudflare R2** is a tested hosted option. On
+PUT. The open edition's Compose file runs **SeaweedFS** on the same machine. **Cloudflare R2** is a tested hosted option. On
 Google Cloud, use `gcs`. Why these, and not others: [guardrail findings, write-once storage](guardrail-findings.md#write-once-storage-for-evidence).
 
 ```yaml
@@ -74,10 +74,13 @@ Write-once stops OneDoorAI from replacing evidence. Retention also stops anyone 
 
 ## Cloudflare R2
 
-1. Make a bucket and an API token with object read and write on that bucket only.
-2. Set `EVIDENCE_S3_ENDPOINT=https://<account id>.r2.cloudflarestorage.com`, `EVIDENCE_S3_REGION=auto`, and the token's
-   access key and secret in the two secret files.
-3. Run the write-once check, then add a bucket lock rule. Inside the rule, a delete or an overwrite is refused with
+1. Make a bucket and an API token with object read and write on that bucket only, for the runner.
+2. Make a second API token with "Object Read only", for the evidence bucket only, for the dashboard.
+3. Set `EVIDENCE_S3_ENDPOINT=https://<account id>.r2.cloudflarestorage.com` and `EVIDENCE_S3_REGION=auto`, put the
+   read and write token's access key and secret in the runner's two secret files (`secrets/evidence-access-key`,
+   `secrets/evidence-secret-key`), and the read-only token's in the dashboard's (`secrets/dashboard-evidence-access-key`,
+   `secrets/dashboard-evidence-secret-key`).
+4. Run the write-once check, then add a bucket lock rule. Inside the rule, a delete or an overwrite is refused with
    409; outside it, a delete succeeds (tested, 1.1.5).
 
 !!! note "A bucket in the EU jurisdiction has its own endpoint"
@@ -94,8 +97,10 @@ The gate's evidence was stored write-once, and the same run id again was refused
 
 ## The dashboard and the admin record
 
-- The dashboard reads the same store (`EVIDENCE_STORE=s3` with the same settings). Give it credentials that can only
-  read.
+- The dashboard reads the same store (`EVIDENCE_STORE=s3` with the same settings), with its own key that can only
+  read and list. On SeaweedFS, `open/setup.sh` makes it (an identity with Read and List only). On R2, make a second API
+  token with "Object Read only", for the evidence bucket only, and put it in the dashboard's secret files. Tested on
+  SeaweedFS 4.56: the dashboard's key lists and reads; a write, a delete and a new bucket are refused (403).
 - The admin record of the open edition (`onedoorai audit --store s3`) goes into the same store, beside the runs
   (`evidence/audit/<UTC time>/record.json` in the bucket), write-once and chained day to day. The dashboard does not
   list these as runs.

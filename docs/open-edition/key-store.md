@@ -26,7 +26,7 @@ deployment behaves as before. It stays Community: it is the key step's existing 
 - **Each write is a new version** (`1`, `2`, ...), created exclusively. A value is never changed in place.
 - **Reading gives the newest version.** Deleting a key removes its versions, so its value can no longer be read: the
   same steps as a secret manager's add, access and disable.
-- **Folders are 0700 and files 0600**, owned by the containers' user (65532). On the VM, only that user and root can
+- **Folders are 0700 and files 0600**, owned by the containers' user (65532). On the machine, only that user and root can
   read a key.
 - **Names are plain** (letters, digits, `.`, `_`, `-`). Nothing outside the folder is read or written.
 

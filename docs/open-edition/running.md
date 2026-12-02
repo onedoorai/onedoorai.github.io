@@ -44,13 +44,18 @@ store, write-once ([evidence](evidence.md)), and its eval keys come from the key
     ```
 
 - **Usage records.** The door's database role may only insert usage records, and the dashboard's may only read them.
+- **Evidence.** The dashboard has its own evidence key, which may only read and list. `setup.sh` makes two SeaweedFS
+  identities in `secrets/seaweedfs-s3.json`: the runner's (`evidence-access-key`, `evidence-secret-key`: Read, Write,
+  List, Admin) and the dashboard's (`dashboard-evidence-access-key`, `dashboard-evidence-secret-key`: Read and List).
+  With R2 or another hosted store, put a read-only token in the dashboard's two files (R2: an API token with "Object
+  Read only", for the evidence bucket only) and the read and write token in the runner's ([evidence](evidence.md)).
 - **Nothing at start-up.** Presidio's spaCy model and the classifier's model are in the images, so nothing is
   downloaded when the door starts. The Gemini API and Ollama are the door's only outbound calls.
 
 ## Upgrades and backups
 
-- **Upgrades.** Pull the new release's images (pinned by version in `open/compose.yaml`), apply `clouds/vm` again, then
-  `docker compose up -d` and the key step. LiteLLM's database schema is migrated by the admin service on start.
+- **Upgrades.** Pull the new release's images (in `open/compose.yaml`, OneDoorAI's own images are pinned by version
+  tag and the third-party images by digest), apply `clouds/vm` again, then `docker compose up -d` and the key step. LiteLLM's database schema is migrated by the admin service on start.
 - **Back up**:
     - the PostgreSQL volume (`pg_dump` the `litellm` and `usage` databases);
     - `open/.env`, `open/secrets/` and `open/keys/`;
@@ -74,5 +79,8 @@ and the published image recipes, built on the VM:
 - **Evidence**: SeaweedFS and Cloudflare R2, write-once and locked ([evidence](evidence.md#what-was-tested)).
 - **PostgreSQL** usage records (the writer cannot read, the reader cannot write); the admin records chained; budgets
   and the systemd timer; the dashboard behind oauth2-proxy with OIDC sign-in, a forged email header replaced.
+
+The dashboard's own evidence key, a fix in 1.1.5, was tested on SeaweedFS 4.56: it lists and reads; a write, a delete
+and a new bucket are refused (403); the runner's key still writes.
 
 Not tested live: the GPU profile ([the GPU profile](gpu.md)).

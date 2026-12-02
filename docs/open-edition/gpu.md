@@ -15,7 +15,10 @@ description: "The prompt-injection classifier on an NVIDIA GPU: built and publis
 ## What the host needs
 
 - the NVIDIA driver, version **580 or newer** (CUDA 13);
-- the NVIDIA Container Toolkit.
+- the NVIDIA Container Toolkit;
+- room for the `door-gpu` image: about 5 GB to download and 8.8 GB on disk (measured when the 1.1.5 image was built).
+
+How to set up such a machine, step by step: [install anywhere, a machine with an NVIDIA GPU](install.md#a-machine-with-an-nvidia-gpu).
 
 ## Speed on a T4
 
@@ -31,8 +34,11 @@ plus the normaliser's extra readings, the highest verdict counting. Half precisi
 | Prompt Guard 2 86M (threshold 0.9) | 25 / 38 ms | 0.6 GB | 4.9 s | 59 of 79 | 1 of 34 |
 | Prompt Guard 2 22M (threshold 0.5) | 24 / 28 ms | 0.2 GB | 1.0 s | 38 of 79 | 1 of 34 |
 
-- On a T4, Qwen3Guard-Gen takes about a third of a second a check, against about 4 seconds on a laptop CPU. That is why
-  the GPU profile switches the classifier on and a CPU-only machine leaves it off.
+- On a T4, Qwen3Guard-Gen takes about a third of a second a check, against about 4 seconds on a laptop CPU (about 5
+  seconds on the release test's VM, 4 vCPU). That is why the `gpu` door has the classifier on, and the default
+  `standard` door on a CPU-only machine has it off.
+- Its 74 of 79 is Qwen3Guard-Gen alone. The whole recommended stack (with the rule check and Presidio) stopped 76 of 79
+  on the laptop ([why the two differ](guardrail-findings.md#on-a-gpu)).
 - One T4 holds any of these models with plenty of memory to spare.
 
 ## What it costs

@@ -1,13 +1,19 @@
 ---
 title: "Open edition"
-description: "OneDoorAI on one Linux VM with Docker Compose: no cloud project, the same settings and rules, the open guardrail on every question and answer."
+description: "OneDoorAI on any Linux machine with Docker Compose: a VM in any cloud, an on-premises server, a workstation or a GPU machine. No cloud project, the same settings and rules, the open guardrail on every question and answer."
 ---
 
 # Open edition
 
-OneDoorAI on one Linux machine with Docker Compose, with no cloud project and no cloud account. It is protected from the
-first call, and it uses the same settings files and the same rules as the
-[Google Cloud edition](../google-cloud/index.md). New in 1.1.5.
+OneDoorAI on any Linux machine with Docker Compose, with no cloud project and no cloud account: a VM in any cloud, an
+on-premises or bare-metal server, a workstation, or a machine with an NVIDIA GPU. It is protected from the first call,
+and it uses the same settings files and the same rules as the [Google Cloud edition](../google-cloud/index.md). New in
+1.1.5.
+
+!!! tip "Install it"
+    [Install anywhere](install.md) is the step-by-step guide: what you need, the differences for a cloud VM, your own
+    servers, a workstation and a GPU machine, then the same steps for all of them. It was tested live on a cloud Linux
+    VM (4 vCPU, 16 GB, no GPU).
 
 - **The door**: the request filter and LiteLLM, with the [open guardrail](guardrail.md) on every question and every
   answer, streamed answers held until checked.
@@ -36,8 +42,8 @@ of its models), and settings with agents are refused, because agents need a Goog
 
 ## What runs
 
-`open/compose.yaml` runs these services. Every port is published on 127.0.0.1 only, and the third-party images are
-pinned by digest:
+`open/compose.yaml` runs these services. Every port is published on 127.0.0.1 only. OneDoorAI's own images are pinned
+by version tag (`1.1.5`), and the third-party images (PostgreSQL, SeaweedFS, Ollama, oauth2-proxy) by digest:
 
 | Service | Image | What it does | Port (127.0.0.1 only) |
 |---|---|---|---|
@@ -62,10 +68,10 @@ List prices; check them with your providers.
 
 | Item | Cost |
 |---|---|
-| The VM | one machine; for example 4 vCPU and 16 GB is about $0.15 an hour at a public cloud's list price |
+| The machine | one machine; for example a cloud VM with 4 vCPU and 16 GB is about $0.15 an hour at a public cloud's list price; on your own hardware, its running cost |
 | Gemini API | the Gemini API's per-token price for your models |
-| Ollama | the VM only |
-| SeaweedFS | the VM's disk |
+| Ollama | the machine only |
+| SeaweedFS | the machine's disk |
 | Cloudflare R2 (instead) | free to 10 GB a month, no egress charge |
 | Presidio and the rule check | about 0.4 GB of memory, 12 ms a check |
 | The classifier on a CPU | about 3 GB of memory, seconds a call |
@@ -75,7 +81,8 @@ List prices; check them with your providers.
 
 | Page | What it holds |
 |---|---|
-| [Get started](getting-started.md) | what you need, `setup.sh`, the first apply, allowing links, the first teams and keys |
+| [Install anywhere](install.md) | step by step on a cloud VM, your own servers, a workstation or a GPU machine |
+| [Get started](getting-started.md) | the short version: `setup.sh`, the first apply, allowing links, the first teams and keys |
 | [Settings](settings.md) | `clouds/vm`, the catalogue's open adapters, `cloud: vm`, and what the VM refuses |
 | [Models](models.md) | the Gemini API (with a paid key) and Ollama |
 | [The open guardrail](guardrail.md) | the rule check, Presidio and the prompt-injection classifier |

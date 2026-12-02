@@ -56,7 +56,7 @@ has the details.
 
 ## The open edition's adapters
 
-Since 1.1.5, the [open edition](../open-edition/index.md) runs on one VM with these, chosen in its catalogue
+Since 1.1.5, the [open edition](../open-edition/index.md) runs on any Linux machine with Docker, with these, chosen in its catalogue
 (`adapters: {guardrail: rules, cost_sink: postgres, evidence_store: s3, key_store: files}`):
 
 - **`gemini` and `ollama` model providers**: the Gemini API with a paid-tier key, and local models

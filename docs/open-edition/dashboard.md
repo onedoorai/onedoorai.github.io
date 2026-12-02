@@ -16,8 +16,10 @@ usage records, and writes nothing.
 - **The app trusts the proxy only.** `DASHBOARD_AUTH=proxy`: the dashboard answers only oauth2-proxy's address on its own
   Compose network (`DASHBOARD_PROXY_FROM`), and takes the person from the proxy's user header
   (`X-Forwarded-Email`). oauth2-proxy sets that header itself: a caller's own is replaced.
-- **Its data.** The settings folder of your settings repository (mounted read-only); evidence from the `s3` store
-  ([evidence](evidence.md)); usage records from PostgreSQL with the reader role, which may only read them.
+- **Its data.** The settings folder of your settings repository (mounted read-only); evidence from the `s3` store with
+  the dashboard's own key, which may only read and list (`secrets/dashboard-evidence-access-key` and
+  `secrets/dashboard-evidence-secret-key`, made by `setup.sh`; [evidence](evidence.md#the-dashboard-and-the-admin-record));
+  usage records from PostgreSQL with the reader role, which may only read them.
 
 ## Turn it on
 
@@ -48,4 +50,5 @@ all the time, so that read finishes soon after a start ([the first request](../d
 ## Tested
 
 In the live test of 1.1.5: the dashboard behind oauth2-proxy with OIDC sign-in, a forged email header replaced; the
-standard door's calls marked **prompt injection not checked**.
+standard door's calls marked **prompt injection not checked**. Its own evidence key was tested on SeaweedFS 4.56: it
+lists and reads; a write, a delete and a new bucket are refused (403).

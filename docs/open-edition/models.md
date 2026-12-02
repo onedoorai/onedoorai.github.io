@@ -37,13 +37,13 @@ The `ollama` profile runs Ollama inside the Compose network, with no published p
 docker compose exec ollama ollama pull qwen3:0.6b && docker compose exec ollama ollama cp qwen3:0.6b qwen3-0.6b
 ```
 
-The copy gives the model a name without `:`, which the catalogue needs. The cost is the VM's; give the model a `price`
+The copy gives the model a name without `:`, which the catalogue needs. The cost is the machine's; give the model a `price`
 only if you want its calls counted.
 
 ## Failover
 
 Failover works as on any edition: a team model's `fallback` is another of its models. In the example, the support
-team's `chat` (Gemini) falls back to its local model, so a failing Gemini call is answered by Ollama on the VM. The live
+team's `chat` (Gemini) falls back to its local model, so a failing Gemini call is answered by Ollama on the machine. The live
 test of 1.1.5 ran a fallback from a failing model to the local one.
 
 ## What was tested

@@ -17,15 +17,19 @@ settings behaves as before, except for the fixes.
 2 December 2026. [Release on GitHub](https://github.com/fluxorsoft/onedoorai/releases/tag/v1.1.5).
 `pip install onedoorai==1.1.5`. LiteLLM stays at 1.110.3; Inspect at 0.3.292. Additions are off unless chosen: a 1.1.4
 deployment on Google Cloud upgraded with the same settings behaves as before, and its plan changes the images only.
-Fourteen adapters are Certified for 1.1.5 by a live run ([levels](concepts/adapters.md#the-levels-in-115)).
+Fourteen adapters are Certified for 1.1.5 by a live run ([levels](concepts/adapters.md#the-levels-in-115)). From
+this release OneDoorAI is described as a governed LLM gateway and eval gate, built on LiteLLM and Inspect, that runs
+anywhere: on Google Cloud, or on any Linux machine with Docker.
 
 **Additions**
 
-- **The open edition on one VM** ([open edition](open-edition/index.md)). `open/compose.yaml` runs the door with the
+- **The open edition, on any Linux machine with Docker** ([open edition](open-edition/index.md),
+  [install anywhere](open-edition/install.md)). `open/compose.yaml` runs the door with the
   open guardrail on every question and answer, its admin service, PostgreSQL for LiteLLM and the usage records,
   SeaweedFS for write-once evidence, and, in profiles, Ollama, the runner's jobs and the dashboard behind OIDC sign-in.
-  Every port is on 127.0.0.1. `open/setup.sh` makes the secrets with random values that are never printed. An example
-  systemd timer runs the daily jobs.
+  Every port is on 127.0.0.1. OneDoorAI's own images are pinned by version tag (`1.1.5`), the third-party images
+  (PostgreSQL, SeaweedFS, Ollama, oauth2-proxy) by digest. `open/setup.sh` makes the secrets with random values that
+  are never printed. An example systemd timer runs the daily jobs.
 - **`clouds/vm`**: the settings module in a Terraform root that only writes files: the door's LiteLLM config, and the
   runner's teams and keys lists. It refuses settings the VM cannot serve, with every reason. A team with `cloud: vm`
   needs no cloud project or service account ([settings](open-edition/settings.md)).
@@ -36,16 +40,19 @@ Fourteen adapters are Certified for 1.1.5 by a live run ([levels](concepts/adapt
     - Presidio (`presidio`), with spaCy `en_core_web_sm` in the image, threshold 0.5, and the public suffix list kept
       offline;
     - a prompt-injection classifier (`classifier`): Qwen3Guard-Gen-0.6B (Apache-2.0, in the classifier image), or Llama
-      Prompt Guard 2 86M, which you download under its licence. It is off on a machine without a GPU: every usage
-      record then says `"prompt_injection": "off"`, and the dashboard shows **prompt injection not checked**.
+      Prompt Guard 2 86M, which you download under its licence. It is a profile the operator chooses: off by default on
+      a CPU-only machine (the `standard` door, as it takes seconds a call there), on in the `classifier` and `gpu`
+      doors. When it is off, every usage record says `"prompt_injection": "off"`, and the dashboard shows
+      **prompt injection not checked**.
 - **What we measured, and why these defaults**: [guardrail findings](open-edition/guardrail-findings.md), with 154
-  synthetic cases, the candidate models, the recommended stack's results, the lessons, and the choice of write-once
+  synthetic cases, five candidate classifier models (seven rows in its table, with their threshold variants), the
+  recommended stack's results, the lessons, and the choice of write-once
   storage.
 - **New adapters**, all Certified for 1.1.5: model providers `gemini` (the Gemini API) and `ollama`; evidence store
   `s3` (write-once by `If-None-Match: *`, with a write-once check; [evidence](open-edition/evidence.md)); a new kind,
   the key store, with `secret-manager` (the default, the key step's own code, Community) and `files`
   ([the key store](open-edition/key-store.md)); guardrails `rules`, `presidio` and `classifier`.
-- **The runner's jobs on the VM**: `onedoorai keys --teams` makes and updates the teams, budgets and limits from the
+- **The runner's jobs on the open edition**: `onedoorai keys --teams` makes and updates the teams, budgets and limits from the
   settings; `onedoorai audit --store` writes the admin record to an evidence store.
 - **New images**: `door`, `door-classifier`, `door-gpu` (the GPU profile: built and published, not tested live on a
   GPU; the classifier's speed on a T4 measured separately, [the GPU profile](open-edition/gpu.md)) and `runner-open`.
@@ -63,10 +70,19 @@ Fourteen adapters are Certified for 1.1.5 by a live run ([levels](concepts/adapt
 - **`onedoorai gate --summaries` writes a summary file only for a run whose evidence the store accepted** (the Google
   Cloud edition's workflow already copied only stored summaries).
 - **The scorecard's usage line says `--model-base-url`**, as the [evaluation page](evaluation/index.md) does.
+- **The open edition's dashboard has its own evidence key, which may only read and list.** It had the runner's key,
+  which may write, delete and administer the store. `open/setup.sh` now makes a second SeaweedFS identity for the
+  dashboard, with Read and List only, and `open/compose.yaml` gives the dashboard that key
+  (`secrets/dashboard-evidence-access-key` and `secrets/dashboard-evidence-secret-key`); with R2, give it an "Object
+  Read only" token ([evidence](open-edition/evidence.md#the-dashboard-and-the-admin-record)). Tested on SeaweedFS
+  4.56: the dashboard's key lists and reads; a write, a delete and a new bucket are refused (403); the runner's key
+  still writes.
+- **The release workflow** looked up image names in a way that read `door-classifier` as a subtraction, which stopped
+  the first publish of 1.1.5 before any image was tagged or signed. It now looks them up by key, with a test.
 
 **Tested live**, 2 December 2026:
 
-- **The open edition** on one Linux VM (4 vCPU, 16 GB, no GPU): the door with the classifier on the CPU and the
+- **The open edition** on one cloud Linux VM (4 vCPU, 16 GB, no GPU): the door with the classifier on the CPU and the
   standard door; Ollama, a fallback to the local model, and the Gemini API with a gate run; `clouds/vm` and the files
   key store; evidence in SeaweedFS and Cloudflare R2, write-once and locked; PostgreSQL usage records, budgets, the
   admin records and the systemd timer; the dashboard behind oauth2-proxy ([what was tested](open-edition/running.md#what-was-tested)).
@@ -148,8 +164,8 @@ Fourteen adapters are Certified for 1.1.5 by a live run ([levels](concepts/adapt
   carries the sample's own id as `X-Task-Id`, so each sample's usage records and cost join its `.eval` log; and
   `onedoorai.inspect.facts` gives Inspect the catalogue's prices
   ([evaluating](evaluation/index.md#one-id-per-sample-the-onedooraiinspect-plug-in)).
-- **Adapters, chosen by name**: five kinds (model provider, guardrail, identity, cost sink, evidence store), each found
-  through a Python entry point group. The Google Cloud edition's parts are the built-in adapters `vertex`,
+- **Adapters, chosen by name**: five kinds (model provider, guardrail, identity, cost sink, evidence store; the sixth,
+  the key store, came in 1.1.5), each found through a Python entry point group. The Google Cloud edition's parts are the built-in adapters `vertex`,
   `model-armor`, `google`, `bigquery` and `gcs` (a new write-once evidence store). The core fails closed for every
   guardrail and never lets a cost sink fail a call. Model Armor's code moved to
   `onedoorai.adapters.guardrail.model_armor`; the old names still load it ([adapters](concepts/adapters.md)).

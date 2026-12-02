@@ -1,8 +1,8 @@
 site_name: OneDoorAI
 site_url: https://onedoorai.github.io/
 site_description: >-
-  OneDoorAI: one governed door for your teams' AI models. A governed platform around LiteLLM, with
-  governed evaluation through Inspect. Open source, Apache-2.0.
+  OneDoorAI: a governed LLM gateway and eval gate, built on LiteLLM and Inspect, that runs anywhere: on Google Cloud or
+  any Linux machine with Docker. One governed door for your teams' AI models. Open source, Apache-2.0.
 site_author: Fluxor Software
 repo_url: https://github.com/fluxorsoft/onedoorai
 repo_name: fluxorsoft/onedoorai
@@ -109,6 +109,7 @@ nav:
       - Security and testing: google-cloud/security.md
   - Open edition:
       - open-edition/index.md
+      - Install anywhere: open-edition/install.md
       - Get started: open-edition/getting-started.md
       - Settings: open-edition/settings.md
       - Models: open-edition/models.md
