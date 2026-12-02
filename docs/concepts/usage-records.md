@@ -1,0 +1,53 @@
+---
+title: "Usage records"
+description: "One record per call, with who, which model, where, tokens, cost and why it failed. Never the words."
+---
+
+# Usage records
+
+Every call writes one usage record: one line, `message: "llm usage"`, field `llm_usage`. It never holds the question or
+the answer.
+
+| Field | What it says |
+|---|---|
+| `team`, `key`, `name`, `model` | who, with which key, which of the team's models, which provider model |
+| `project`, `location` | where the model ran and was billed |
+| `input_tokens`, `output_tokens`, `cost_usd`, `seconds` | what it took |
+| `ok`, `error`, `error_code` | whether it succeeded, and why not |
+| `filters` | for a guardrail's refusal, the filters it named (since 1.1.3) |
+| `task` | the task id from `X-Task-Id`, when given |
+| `agent`, `acting_for` | the agent that called, and the person it acted for |
+| `tool`, `tool_server` | for a tool server call, the tool and its server |
+| `cloud`, `gateway`, `door` | where it ran: `gcp` or `local`, `litellm`, and `apps` or `developers` |
+
+[The contract](../reference/contract.md#6-the-usage-record) has every field with the record version that added it.
+
+## Every call, also the failed ones
+
+A failed call has one record (`ok: false`), whole or streamed, including a call the provider refused (a 429 when it is
+over its limit) and a streamed answer the guardrail held and refused: the model was called, so the record carries its
+tokens when the answer gave them. A streamed failure's record has the same shape as a whole one's.
+
+## Cost by team, person and task
+
+In the Google Cloud edition the record goes to Cloud Logging and is copied to BigQuery, and the deploy makes views over
+it: by team and day, team and month, model and place, task, person, and failures by kind
+([cost reports](../google-cloud/cost-reports.md)). For example, cost by team:
+
+```sql
+select jsonPayload.llm_usage.team, jsonPayload.llm_usage.project, jsonPayload.llm_usage.location,
+       count(*) calls, round(sum(jsonPayload.llm_usage.cost_usd), 2) usd
+from `my-gateway.llmgw_usage.run_googleapis_com_stdout`
+where jsonPayload.llm_usage.ok group by 1, 2, 3 order by usd desc
+```
+
+## Task ids
+
+A call may carry `X-Task-Id: <id>` (1 to 64 letters, digits and `. _ : -`). The record keeps it as `task`, so one task's
+calls and cost can be found together: an agent's task, an evaluation run, or one sample of an evaluation. It is never
+used for access.
+
+## The words, only by choice
+
+Keeping the words is a separate, reviewed choice for an approved team only, written to that team's own project and
+deleted after a set number of days ([governance](../google-cloud/governance.md#keeping-the-words-by-choice)).

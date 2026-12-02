@@ -1,0 +1,109 @@
+---
+title: "OneDoorAI"
+description: "One governed door to the language models your teams use. A governed platform around LiteLLM, with governed evaluation through Inspect."
+hide:
+  - navigation
+  - toc
+---
+
+<div class="od-hero" markdown>
+
+# One governed door to every model your teams use
+
+<p class="od-lede">OneDoorAI gives every team in an organisation one private address for calling language models. A
+central team decides, in files that are reviewed like code, which teams may use which models, where the calls run and
+who pays, what each team may spend, and what happens when a place is down. Every question and every answer is checked,
+every call leaves a usage record, and new models are approved on evidence.</p>
+
+[Quickstart](quickstart.md){ .md-button .md-button--primary }
+[Concepts](concepts/index.md){ .md-button }
+[GitHub](https://github.com/fluxorsoft/onedoorai){ .md-button }
+
+</div>
+
+```bash
+pip install onedoorai
+```
+
+## A governed platform around LiteLLM
+
+OneDoorAI runs [LiteLLM](https://github.com/BerriAI/litellm), the open-source gateway, and builds the governance around
+it: a request filter in front of it, a guardrail that reads everything or refuses the call, rules as files checked on
+every pull request, keys written only to each team's own secret, a usage record per call that never holds the words,
+and governed evaluation of models through [Inspect](https://inspect.aisi.org.uk/). It does not replace LiteLLM or
+compete with it: it is the platform a central team puts around it.
+
+OneDoorAI is not affiliated with BerriAI, Google or the UK AI Security Institute.
+
+<div class="grid cards" markdown>
+
+-   **One door for every team**
+
+    ---
+
+    One address, one request format (OpenAI's), one key per team. The key decides the team's models, the place they run,
+    its budget and its limits. [Teams and keys](concepts/teams-and-keys.md)
+
+-   **Rules as files**
+
+    ---
+
+    A model catalogue and one file per team. A plan that breaks a rule stops and lists every reason, before anything is
+    deployed. [Rules as files](concepts/rules-as-files.md)
+
+-   **Every word checked, or no call**
+
+    ---
+
+    Every message and every answer, streamed or whole, goes past a guardrail. When it cannot check all of it, the call is
+    refused. [Guardrails](concepts/guardrails.md)
+
+-   **Cost by team, without the words**
+
+    ---
+
+    One usage record per call: who, which model, where, tokens, cost and why it failed. Never the question or the
+    answer. [Usage records](concepts/usage-records.md)
+
+-   **Governed evaluation**
+
+    ---
+
+    Models are approved for one evaluation configuration, on evidence stored write-once, through reviewed pull requests.
+    [Governed evaluation](concepts/governed-evaluation.md)
+
+-   **Adapters, with honest levels**
+
+    ---
+
+    Providers, guardrails, identity, cost and evidence are adapters chosen by name. Each says how it was last proven.
+    [Adapters and levels](concepts/adapters.md)
+
+</div>
+
+## Who it is for
+
+- **Platform teams** who have been asked to give every team access to language models, and to keep it safe,
+  affordable and dull.
+- **Security and governance teams** who need to know that every question and answer is checked, that no app can go
+  round the door, and that a model was approved on evidence.
+- **Finance** who need cost by team, by person and by task, from records that hold no words.
+- **App and agent teams** who want one address and a key, and nothing else to run.
+
+## What is in the release
+
+OneDoorAI 1.1.3 has one edition, for **Google Cloud**: LiteLLM on Cloud Run in two regions behind one private address,
+Gemini on Vertex AI in each team's own project, Model Armor on every message and every answer, keys in Secret Manager,
+the usage record in BigQuery, and delivery by GitHub Actions with no stored passwords.
+[The Google Cloud edition](google-cloud/index.md) describes it, and [the contract](reference/contract.md) says what any
+edition must provide.
+
+You can try the door on your own machine first, with no cloud account and no cost:
+[the quickstart](quickstart.md).
+
+## Links
+
+- Source code: [github.com/fluxorsoft/onedoorai](https://github.com/fluxorsoft/onedoorai) (Apache-2.0)
+- Python package: [onedoorai on PyPI](https://pypi.org/project/onedoorai/)
+- Releases: [what each release changed](releases.md)
+- Help to plan, build or run it: [Fluxor Software](https://getpipewright.dev/), the makers of OneDoorAI

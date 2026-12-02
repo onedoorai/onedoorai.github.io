@@ -1,0 +1,105 @@
+/* OneDoorAI documentation: colours and type from getpipewright.dev (navy, amber), fonts vendored (OFL, see fonts/OFL.txt) */
+
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/space-grotesk-latin-500-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/space-grotesk-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/space-grotesk-latin-700-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/space-grotesk-latin-ext-500-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/space-grotesk-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/space-grotesk-latin-ext-700-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/jetbrains-mono-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/jetbrains-mono-latin-ext-500-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/jetbrains-mono-latin-ext-700-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+:root {
+  --od-navy: #080C14;
+  --od-navy-mid: #0D1524;
+  --od-navy-card: #111827;
+  --od-amber: #FBBF24;
+  --od-amber-deep: #B45309;
+  --od-cyan: #22C3E6;
+  --md-text-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --md-code-font: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --od-display: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Light: navy header, amber accent, links a deeper amber for contrast on white */
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: var(--od-navy-mid);
+  --md-primary-fg-color--light: #1B2740;
+  --md-primary-fg-color--dark: var(--od-navy);
+  --md-primary-bg-color: #F0F4FF;
+  --md-primary-bg-color--light: rgba(240, 244, 255, 0.7);
+  --md-accent-fg-color: var(--od-amber-deep);
+  --md-accent-fg-color--transparent: rgba(180, 83, 9, 0.1);
+  --md-typeset-a-color: #9A4A07;
+  --md-default-bg-color: #FFFFFF;
+  --md-code-bg-color: #F4F6FA;
+}
+
+/* Dark: the getpipewright.dev navy page, amber accent */
+[data-md-color-scheme="slate"] {
+  --md-hue: 222;
+  --md-primary-fg-color: var(--od-navy-mid);
+  --md-primary-fg-color--light: #1B2740;
+  --md-primary-fg-color--dark: var(--od-navy);
+  --md-primary-bg-color: #F0F4FF;
+  --md-primary-bg-color--light: rgba(240, 244, 255, 0.7);
+  --md-accent-fg-color: var(--od-amber);
+  --md-accent-fg-color--transparent: rgba(251, 191, 36, 0.12);
+  --md-typeset-a-color: var(--od-amber);
+  --md-default-bg-color: var(--od-navy);
+  --md-default-fg-color: rgba(240, 244, 255, 0.92);
+  --md-default-fg-color--light: rgba(240, 244, 255, 0.66);
+  --md-code-bg-color: var(--od-navy-card);
+  --md-footer-bg-color: #05080E;
+  --md-footer-bg-color--dark: #030509;
+}
+
+.md-header, .md-tabs { background-color: var(--od-navy-mid); }
+.md-tabs { border-bottom: 1px solid rgba(251, 191, 36, 0.25); }
+.md-tabs__link--active, .md-tabs__item--active .md-tabs__link { color: var(--od-amber); opacity: 1; }
+.md-header__button.md-logo img, .md-header__button.md-logo svg { height: 1.7rem; width: auto; }
+.md-nav__button.md-logo img { height: 2.4rem; width: auto; }
+.md-footer { background-color: var(--od-navy); }
+.md-footer-meta { background-color: #05080E; }
+.md-footer-meta a { color: var(--od-amber); }
+
+.md-header__title, .md-typeset h1, .md-typeset h2, .md-typeset h3, .md-typeset h4, .md-nav__title, .md-tabs__link {
+  font-family: var(--od-display);
+  letter-spacing: -0.01em;
+}
+.md-typeset h1 { font-weight: 700; }
+.md-typeset h2, .md-typeset h3 { font-weight: 600; }
+[data-md-color-scheme="slate"] .md-typeset h1 { color: #F0F4FF; }
+[data-md-color-scheme="default"] .md-typeset h1 { color: var(--od-navy-mid); }
+
+/* Home */
+.od-hero { padding: 0.6rem 0 0.4rem; }
+.od-hero h1 { font-size: 2.4rem; line-height: 1.1; margin-bottom: 0.6rem; }
+.od-hero .od-lede { font-size: 1.05rem; max-width: 46rem; }
+.od-hero .md-button { margin: 0.3rem 0.4rem 0.3rem 0; }
+.md-typeset .md-button--primary { background-color: var(--od-amber); border-color: var(--od-amber); color: var(--od-navy); }
+.md-typeset .md-button--primary:hover { background-color: #F59E0B; border-color: #F59E0B; color: var(--od-navy); }
+.od-install { font-family: var(--md-code-font); }
+
+.md-typeset .grid.cards > ul > li { border-radius: 10px; }
+.md-typeset .grid.cards > ul > li:hover { border-color: var(--md-accent-fg-color); }
+
+/* Wide tables and images stay inside the page on a phone */
+.md-typeset table:not([class]) { font-size: 0.72rem; }
+.md-typeset img { border-radius: 6px; }
+.md-typeset figure img, .md-typeset p > img { max-width: 100%; height: auto; }
+
+@media screen and (max-width: 44.9375em) {
+  .od-hero h1 { font-size: 1.7rem; }
+  .od-hero .od-lede { font-size: 0.9rem; }
+}
+
+/* Secondary buttons readable in both schemes; footer links in amber */
+[data-md-color-scheme="default"] .md-typeset .md-button:not(.md-button--primary) { color: var(--od-navy-mid); border-color: var(--od-navy-mid); }
+[data-md-color-scheme="slate"] .md-typeset .md-button:not(.md-button--primary) { color: #F0F4FF; border-color: rgba(240, 244, 255, 0.5); }
+.md-typeset .md-button:not(.md-button--primary):hover { color: var(--od-navy); background-color: var(--od-amber); border-color: var(--od-amber); }
+.md-copyright a, .md-copyright__highlight a { color: var(--od-amber); }

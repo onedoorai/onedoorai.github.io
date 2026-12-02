@@ -1,0 +1,78 @@
+---
+title: "Settings"
+description: "The fields of the catalogue, a team file and the platform's settings, with where each is explained."
+---
+
+# Settings
+
+Three kinds of file hold an organisation's settings, usually in its [onboarding repository](../google-cloud/onboarding.md):
+
+| File | Written by | Holds |
+|---|---|---|
+| `settings/catalogue.yaml` | the platform team, with security | approved models and places, residency rules, limits, and the shared rule sets |
+| `settings/teams/<team>.yaml` | the platform team; the team's owner approves | one team: its project, models, budget, limits, keys, people, agents and tools |
+| `settings/platform.json` | the platform team | the Google Cloud edition's switches (or `PLATFORM_TFVARS`) |
+
+Every rule is checked by the plan on every pull request. The rules themselves are in
+[core/settings](https://github.com/fluxorsoft/onedoorai/tree/v1.1.3/core/settings), and the
+[example settings](https://github.com/fluxorsoft/onedoorai/tree/v1.1.3/settings/example) are a working starting point.
+
+## The catalogue
+
+| Field | Meaning | Read |
+|---|---|---|
+| `schema` | the settings version; the gateway refuses settings newer than it reads | [settings versions](contract.md#8-settings-versions) |
+| `models.<model>` | an approved model: `locations`, `review_by` (the plan fails after it), `timeout_seconds` (then the next place is tried) | [rules as files](../concepts/rules-as-files.md#the-catalogue) |
+| `models.<model>` (schema 3) | `status`, `suites`, `replaced_by`, `price`, `context_length`, `output_tokens`, `stale_until` | [settings versions](contract.md#8-settings-versions) |
+| `residency` | named rules of places; `approved_teams` for leaving the default | [rules as files](../concepts/rules-as-files.md#the-catalogue) |
+| `limits` | `max_monthly_usd`, `max_key_days`: no team may ask for more | [rules as files](../concepts/rules-as-files.md#the-catalogue) |
+| `key_maker` | who picks a key's value: `litellm` (the default for schema 2) or `terraform` | [keys](../google-cloud/operations.md#keys) |
+| `safety` | named guardrail rule sets a team may choose | [governance](../google-cloud/governance.md#safety-rules-per-team) |
+| `capture` | `approved_teams` and `max_days` for keeping the words | [governance](../google-cloud/governance.md#keeping-the-words-by-choice) |
+| `tools` | the coding tools of the developers' door, and the model names each asks for | [the developers' door](../google-cloud/developers.md#2-the-catalogue-lists-the-tools) |
+| `tool_servers` | tool servers (MCP) by name and address | [agents and tools](../google-cloud/agents.md#tool-servers-mcp) |
+| `provider_tools` | provider tools a team may ask for, each with a reason, a residency note and a price | [agents and tools](../google-cloud/agents.md#the-providers-own-tools) |
+| `evals` (schema 3) | the eval team, its judge, named suites, `changed` and `stale_days` | [governed evaluation](../evaluation/gate.md) |
+| `adapters` (schema 3) | the adapter of each kind, by name | [adapters and levels](../concepts/adapters.md) |
+
+## A team file
+
+| Field | Meaning | Read |
+|---|---|---|
+| `owner` | who owns the team, and is told about its budget | [rules as files](../concepts/rules-as-files.md#a-team-file) |
+| `project` | where its model calls run and are billed; one team per project | [teams and keys](../concepts/teams-and-keys.md) |
+| `residency` | a residency rule from the catalogue | [rules as files](../concepts/rules-as-files.md#a-team-file) |
+| `models.<name>` | the team's name for a model: `model`, `locations` (tried in order), `fallback`; with schema 3, `suite` and `stale_until` | [rules as files](../concepts/rules-as-files.md#a-team-file) |
+| `budget_monthly_usd`, `limits` | the month's budget, and `rpm` and `tpm` | [teams and keys](../concepts/teams-and-keys.md#budgets-and-limits) |
+| `keys`, `key_days` | the team's key numbers, and their life | [teams and keys](../concepts/teams-and-keys.md#keys) |
+| `app_service_account` | the only identity that can read the team's key | [deploy](../google-cloud/deploy.md#who-may-do-what) |
+| `network` | the team's region and range; leave out when the project already reaches the gateway | [rules as files](../concepts/rules-as-files.md#a-team-file) |
+| `restart` | services the deploy restarts when the team's key changes | [keys](../google-cloud/operations.md#keys) |
+| `safety`, `capture` | the team's guardrail rule set, and keeping its words | [governance](../google-cloud/governance.md) |
+| `members`, `member_monthly_usd`, `developer_tools`, `tool_models` | people on the developers' door, their budgets, their tools and the names those ask for | [the developers' door](../google-cloud/developers.md#3-a-team-file-lists-its-people-and-tools) |
+| `agents` | agents with their own identity, budget, limits, task cap, tools and stop switch | [agents and tools](../google-cloud/agents.md#an-agent-in-a-team-file) |
+| `tool_servers`, `provider_tools` | the tool servers and provider tools the team may use | [agents and tools](../google-cloud/agents.md) |
+| `eval_keys` (schema 3, the eval team) | candidate, retest, judge and red-team keys | [settings versions](contract.md#8-settings-versions) |
+
+## The platform's settings
+
+The Google Cloud edition's switches are the variables of
+[clouds/gcp/platform/variables.tf](https://github.com/fluxorsoft/onedoorai/blob/v1.1.3/clouds/gcp/platform/variables.tf),
+each off unless set. The main ones:
+
+| Switch | What it does | Read |
+|---|---|---|
+| `domain`, `regions`, `primary_region`, `certificate_ids` | the one private name, the gateway regions, and its certificates | [choose](../google-cloud/index.md#choose) |
+| `size`, `deletion_protection` | trial or production sizes | [choose](../google-cloud/index.md#choose) |
+| `alert_email`, `drift_check` | who the alerts tell, and the daily check for changes made by hand | [running it](../google-cloud/operations.md#alerts) |
+| `admin_members`, `admin_public_ingress` | who may reach the admin service, and from where | [running it](../google-cloud/operations.md#the-admin-ui) |
+| `budget_alerts`, `price_check`, `spend_log_days` | budget alerts, the weekly price check against the bill, and old spend records | [running it](../google-cloud/operations.md) |
+| `db_replica`, `db_password_round` | a database copy in the second region, and a new database password | [running it](../google-cloud/operations.md#a-database-copy-db_replica) |
+| `developer_door` | the second door, for coding tools | [the developers' door](../google-cloud/developers.md) |
+| `check_tool_traffic` | the guardrail reads tool calls and answers as they pass | [agents and tools](../google-cloud/agents.md#checking-tool-traffic-on-the-way-check_tool_traffic) |
+| `audit_record`, `vpc_sc`, `cmek_keys` | the daily admin record, a data perimeter, your own encryption keys | [governance](../google-cloud/governance.md) |
+| `eval_gate` | the eval gate as a mode of the runner job, and the write-once evidence bucket | [running it](../google-cloud/operations.md#the-eval-gate-eval_gate) |
+
+Two gateway environment settings are not Terraform switches: `MODEL_INFO_ON=1` (model facts for evaluators) and
+`TASK_IN_SPEND_LOGS=1` (the task id in LiteLLM's spend logs). Both are off by default
+([evaluating](../evaluation/index.md#model-facts-and-cost-model_info_on)).
