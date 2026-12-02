@@ -105,7 +105,7 @@
 .md-copyright a, .md-copyright__highlight a { color: var(--od-amber); }
 
 /* Product screenshots on the home page: a grid of framed pictures with captions. */
-.od-shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; margin: 1.2rem 0 0.4rem; }
+.od-shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; margin: 1.2rem 0 0.4rem; }
 .od-shots figure { margin: 0; }
 .od-shots img { display: block; width: 100%; height: auto; border: 1px solid var(--md-default-fg-color--lightest); border-radius: 6px; }
 .od-shots figcaption { font-size: 0.72rem; margin-top: 0.35rem; color: var(--md-default-fg-color--light); }
