@@ -9,6 +9,8 @@ hide:
 
 # One governed door to every model your teams use
 
+![Apps, agents and Inspect evaluations send every model call through OneDoorAI: the request is checked, LiteLLM routes it under the team's key, budget and limits, the model answers, the answer is checked before anyone sees it, and every call leaves a usage record; evaluation evidence is kept write-once.](assets/how-it-works.svg){ loading=lazy }
+
 <p class="od-lede">OneDoorAI gives every team in an organisation one private address for calling language models. A
 central team decides, in files that are reviewed like code, which teams may use which models, where the calls run and
 who pays, what each team may spend, and what happens when a place is down. Every question and every answer is checked,
@@ -23,10 +25,6 @@ every call leaves a usage record, and new models are approved on evidence from <
 ```bash
 pip install onedoorai
 ```
-
-## How it works
-
-![Apps, agents and Inspect evaluations send every model call through OneDoorAI: the request is checked, LiteLLM routes it under the team's key, budget and limits, the model answers, the answer is checked before anyone sees it, and every call leaves a usage record; evaluation evidence is kept write-once.](assets/how-it-works.svg){ loading=lazy }
 
 ## A governed platform around LiteLLM
 
