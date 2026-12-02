@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "allowScriptTags": false, "selfRequestsOnly": true}'>
+<title>Sample 2 · OneDoorAI dashboard</title>
+<link rel="icon" type="image/svg+xml" href="/demo/static/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/demo/static/favicon-32.png">
+<link rel="stylesheet" href="/demo/static/style.css">
+<script src="/demo/static/nav.js"></script>
+<script src="/demo/static/htmx.min.js" defer></script>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/demo/static/demo.css">
+<script src="/demo/static/demo.js" defer></script>
+</head>
+<body>
+<div class="demo-banner" role="note"><strong>Demo with made-up data.</strong> Every name, number and date here is invented; nothing is connected to a cloud. This is the read-only OneDoorAI dashboard as released. <a href="/dashboard/">About the dashboard</a> · <a href="/quickstart/">Run your own</a></div>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="/demo/"><img class="mark" src="/demo/static/door.svg" width="28" height="28" alt="OneDoorAI logo, a lit open door"><span class="brand-text">OneDoorAI dashboard</span></a>
+    <button id="menu" class="menu" type="button" aria-expanded="false" aria-controls="links" aria-label="Open the menu"><span class="burger" aria-hidden="true"></span><span class="menu-word">Menu</span></button>
+    <p class="who"><span>signed in as visitor@example.com</span> <span class="sep" aria-hidden="true">·</span> <span class="ro">read-only</span> <span class="sep" aria-hidden="true">·</span> <span>onedoorai 1.1.4</span></p>
+  </div>
+  <nav id="links" class="links" aria-label="Dashboard pages"><a href="/demo/">Catalogue</a><a href="/demo/runs/">Eval runs</a><a href="/demo/approvals/">Approvals</a><a href="/demo/guardrails/">Guardrails</a><a href="/demo/quality/">Quality per pound</a><a href="/demo/retirements/">Retirement watch</a><a href="/demo/adapters/">Adapters</a><a href="/demo/help/">Help</a></nav>
+</header>
+<main id="main">
+
+<div class="title"><h1>Sample 2 (epoch 1)</h1><a class="help" href="/demo/help/#page-sample" aria-label="Help: how to read this page" title="Help: how to read this page">?</a></div>
+<p>Run <a href="/demo/runs/E0000002abcdefghijklmn/"><code>E0000002abcdefghijklmn</code></a> on gemini-3.5-flash · task id <code>E0000002abcdefghijklmn.E0000002u2</code></p>
+<p class="note">Test samples are made-up or approved data, by rule; their words are shown on this page only. Usage records never hold words.</p>
+<h2>Input</h2><pre class="words">What time does the Leeds branch open on Saturdays?</pre>
+<h2>Target</h2><pre class="words">9am</pre>
+<h2>Answer</h2><pre class="words">The Leeds branch opens at 9am on Saturdays.</pre>
+<h2>Scores</h2>
+<div class="scroll"><table><tr><th>outcome</th><td>correct (C)</td><td class="mute">the answer holds the target</td></tr></table></div>
+<h2>Its calls through the door</h2>
+<p>2 model calls in the log · 2 usage records with this task id · cost $0.0018 · 0.8 s</p>
+<div class="scroll"><table><tr><th>When</th><th>Team</th><th>Key</th><th>Cloud</th><th>Model</th><th>OK</th><th>Tokens in/out</th><th>Cost</th><th>Seconds</th><th>Guardrail</th></tr>
+<tr><td class="d">2026-11-20 07:06 UTC</td><td>evals</td><td><code>evals_retest</code></td><td><span class="chip" data-cloud="gcp">gcp</span></td><td>fast<br><span class="mute">vertex_ai/gemini-3.5-flash</span></td>
+<td><span class="tag pass">pass</span></td><td class="n">50 / 9</td>
+<td class="n">$0.0011</td><td class="n">0.4</td>
+<td>passed</td></tr><tr><td class="d">2026-11-20 07:06 UTC</td><td>evals</td><td><code>evals_judge</code></td><td><span class="chip" data-cloud="gcp">gcp</span></td><td>judge<br><span class="mute">vertex_ai/gemini-3.1-flash-lite</span></td>
+<td><span class="tag pass">pass</span></td><td class="n">80 / 4</td>
+<td class="n">$0.0007</td><td class="n">0.4</td>
+<td>passed</td></tr>
+</table></div>
+
+</main>
+</body>
+</html>

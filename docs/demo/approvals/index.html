@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "allowScriptTags": false, "selfRequestsOnly": true}'>
+<title>Approvals · OneDoorAI dashboard</title>
+<link rel="icon" type="image/svg+xml" href="/demo/static/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/demo/static/favicon-32.png">
+<link rel="stylesheet" href="/demo/static/style.css">
+<script src="/demo/static/nav.js"></script>
+<script src="/demo/static/htmx.min.js" defer></script>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/demo/static/demo.css">
+<script src="/demo/static/demo.js" defer></script>
+</head>
+<body>
+<div class="demo-banner" role="note"><strong>Demo with made-up data.</strong> Every name, number and date here is invented; nothing is connected to a cloud. This is the read-only OneDoorAI dashboard as released. <a href="/dashboard/">About the dashboard</a> · <a href="/quickstart/">Run your own</a></div>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="/demo/"><img class="mark" src="/demo/static/door.svg" width="28" height="28" alt="OneDoorAI logo, a lit open door"><span class="brand-text">OneDoorAI dashboard</span></a>
+    <button id="menu" class="menu" type="button" aria-expanded="false" aria-controls="links" aria-label="Open the menu"><span class="burger" aria-hidden="true"></span><span class="menu-word">Menu</span></button>
+    <p class="who"><span>signed in as visitor@example.com</span> <span class="sep" aria-hidden="true">·</span> <span class="ro">read-only</span> <span class="sep" aria-hidden="true">·</span> <span>onedoorai 1.1.4</span></p>
+  </div>
+  <nav id="links" class="links" aria-label="Dashboard pages"><a href="/demo/">Catalogue</a><a href="/demo/runs/">Eval runs</a><a href="/demo/approvals/" class="here" aria-current="page">Approvals</a><a href="/demo/guardrails/">Guardrails</a><a href="/demo/quality/">Quality per pound</a><a href="/demo/retirements/">Retirement watch</a><a href="/demo/adapters/">Adapters</a><a href="/demo/help/">Help</a></nav>
+</header>
+<main id="main">
+
+<div class="title"><h1>Approvals</h1><a class="help" href="/demo/help/#page-approvals" aria-label="Help: how to read this page" title="Help: how to read this page">?</a></div>
+<p class="note">Every approval is a merged pull request with an evidence summary in the settings: the approver is recorded in Git. This page reads the settings and their history; it approves nothing. <a href="/demo/help/#page-approvals">Learn more</a></p>
+<h2>Waiting: candidates, and models whose evidence is stale, rejected or missing</h2>
+
+<div class="scroll"><table><tr><th>Model</th><th>Status</th><th>State</th><th>Latest verdict</th><th>Deadline</th><th>Suites</th></tr>
+<tr><td><a href="/demo/models/gemini-3.8-flash/">gemini-3.8-flash</a></td><td><span class="tag candidate">candidate</span></td><td><span class="tag pending">pending</span></td><td><span class="mute">none</span></td><td></td><td>platform-baseline</td></tr>
+</table></div>
+<h2>Approved on evidence</h2>
+
+<div class="scroll"><table><tr><th>Model</th><th>The summary that approves it</th><th>When</th><th>Run</th><th>Evidence</th></tr>
+<tr><td><a href="/demo/models/gemini-3.5-flash/">gemini-3.5-flash</a></td><td><code>evidence/gemini-3.5-flash/20261119T100000Z.json</code></td>
+<td class="d">2026-11-19 10:00 UTC</td><td><code>20261119T100000Z-5e5e5e5e5e5e</code></td><td><code>gs://your-evidence-bucket/evidence/gemini-3.5-flash/20261119T100000Z-5e5e5e5e5e5e/evidence.json</code></td></tr>
+</table></div>
+<h2>History in Git</h2>
+
+
+<div class="scroll"><table><tr><th>When</th><th>Change</th><th>Pull request</th><th>Commit</th><th>By</th></tr>
+<tr><td class="d">2026-11-19 15:30 UTC</td>
+<td><a href="/demo/models/gemini-3.5-flash/">gemini-3.5-flash</a>: <span class="tag candidate">candidate</span> to <span class="tag approved">approved</span>
+</td>
+<td>#13</td><td><code>d3ae07e3b0</code><br><span class="mute">Merge pull request #13 from example-org/approve-flash</span></td><td>Example Approver</td></tr><tr><td class="d">2026-11-19 12:30 UTC</td>
+<td>summary <span class="tag passed">passed</span> for gemini-3.5-flash <code class="mute">evidence/gemini-3.5-flash/20261119T100000Z.json</code></td>
+<td>#12</td><td><code>e409850740</code><br><span class="mute">Evidence for gemini-3.5-flash (#12)</span></td><td>Example Approver</td></tr><tr><td class="d">2026-11-18 14:00 UTC</td>
+<td><a href="/demo/models/gemini-2.5-flash/">gemini-2.5-flash</a> added as <span class="tag retiring">retiring</span>
+</td>
+<td>#11</td><td><code>2d1c15d32f</code><br><span class="mute">Set up the catalogue and the evals and support teams; gemini-3.5-flash as a candidate (#11)</span></td><td>Example Approver</td></tr><tr><td class="d">2026-11-18 14:00 UTC</td>
+<td><a href="/demo/models/gemini-3.1-flash-lite/">gemini-3.1-flash-lite</a> added as <span class="tag approved">approved</span>
+</td>
+<td>#11</td><td><code>2d1c15d32f</code><br><span class="mute">Set up the catalogue and the evals and support teams; gemini-3.5-flash as a candidate (#11)</span></td><td>Example Approver</td></tr><tr><td class="d">2026-11-18 14:00 UTC</td>
+<td><a href="/demo/models/gemini-3.5-flash/">gemini-3.5-flash</a> added as <span class="tag candidate">candidate</span>
+</td>
+<td>#11</td><td><code>2d1c15d32f</code><br><span class="mute">Set up the catalogue and the evals and support teams; gemini-3.5-flash as a candidate (#11)</span></td><td>Example Approver</td></tr><tr><td class="d">2026-11-18 14:00 UTC</td>
+<td><a href="/demo/models/gemini-3.8-flash/">gemini-3.8-flash</a> added as <span class="tag candidate">candidate</span>
+</td>
+<td>#11</td><td><code>2d1c15d32f</code><br><span class="mute">Set up the catalogue and the evals and support teams; gemini-3.5-flash as a candidate (#11)</span></td><td>Example Approver</td></tr><tr><td class="d">2026-11-18 14:00 UTC</td>
+<td>evals/fast: none to gemini-3.5-flash
+</td>
+<td>#11</td><td><code>2d1c15d32f</code><br><span class="mute">Set up the catalogue and the evals and support teams; gemini-3.5-flash as a candidate (#11)</span></td><td>Example Approver</td></tr><tr><td class="d">2026-11-18 14:00 UTC</td>
+<td>evals/judge: none to gemini-3.1-flash-lite
+</td>
+<td>#11</td><td><code>2d1c15d32f</code><br><span class="mute">Set up the catalogue and the evals and support teams; gemini-3.5-flash as a candidate (#11)</span></td><td>Example Approver</td></tr><tr><td class="d">2026-11-18 14:00 UTC</td>
+<td>evals/next: none to gemini-3.8-flash
+</td>
+<td>#11</td><td><code>2d1c15d32f</code><br><span class="mute">Set up the catalogue and the evals and support teams; gemini-3.5-flash as a candidate (#11)</span></td><td>Example Approver</td></tr><tr><td class="d">2026-11-18 14:00 UTC</td>
+<td>support/chat: none to gemini-3.5-flash
+</td>
+<td>#11</td><td><code>2d1c15d32f</code><br><span class="mute">Set up the catalogue and the evals and support teams; gemini-3.5-flash as a candidate (#11)</span></td><td>Example Approver</td></tr><tr><td class="d">2026-11-18 14:00 UTC</td>
+<td>support/old: none to gemini-2.5-flash
+</td>
+<td>#11</td><td><code>2d1c15d32f</code><br><span class="mute">Set up the catalogue and the evals and support teams; gemini-3.5-flash as a candidate (#11)</span></td><td>Example Approver</td></tr><tr><td class="d">2026-11-18 14:00 UTC</td>
+<td>summary <span class="tag passed">passed</span> for support/chat <code class="mute">evidence/teams/support/chat/20261119T110000Z.json</code></td>
+<td>#11</td><td><code>2d1c15d32f</code><br><span class="mute">Set up the catalogue and the evals and support teams; gemini-3.5-flash as a candidate (#11)</span></td><td>Example Approver</td></tr>
+</table></div>
+
+</main>
+</body>
+</html>

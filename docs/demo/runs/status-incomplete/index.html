@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "allowScriptTags": false, "selfRequestsOnly": true}'>
+<title>Eval runs · OneDoorAI dashboard</title>
+<link rel="icon" type="image/svg+xml" href="/demo/static/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/demo/static/favicon-32.png">
+<link rel="stylesheet" href="/demo/static/style.css">
+<script src="/demo/static/nav.js"></script>
+<script src="/demo/static/htmx.min.js" defer></script>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/demo/static/demo.css">
+<script src="/demo/static/demo.js" defer></script>
+</head>
+<body>
+<div class="demo-banner" role="note"><strong>Demo with made-up data.</strong> Every name, number and date here is invented; nothing is connected to a cloud. This is the read-only OneDoorAI dashboard as released. <a href="/dashboard/">About the dashboard</a> · <a href="/quickstart/">Run your own</a></div>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="/demo/"><img class="mark" src="/demo/static/door.svg" width="28" height="28" alt="OneDoorAI logo, a lit open door"><span class="brand-text">OneDoorAI dashboard</span></a>
+    <button id="menu" class="menu" type="button" aria-expanded="false" aria-controls="links" aria-label="Open the menu"><span class="burger" aria-hidden="true"></span><span class="menu-word">Menu</span></button>
+    <p class="who"><span>signed in as visitor@example.com</span> <span class="sep" aria-hidden="true">·</span> <span class="ro">read-only</span> <span class="sep" aria-hidden="true">·</span> <span>onedoorai 1.1.4</span></p>
+  </div>
+  <nav id="links" class="links" aria-label="Dashboard pages"><a href="/demo/">Catalogue</a><a href="/demo/runs/" class="here" aria-current="page">Eval runs</a><a href="/demo/approvals/">Approvals</a><a href="/demo/guardrails/">Guardrails</a><a href="/demo/quality/">Quality per pound</a><a href="/demo/retirements/">Retirement watch</a><a href="/demo/adapters/">Adapters</a><a href="/demo/help/">Help</a></nav>
+</header>
+<main id="main">
+
+<div class="intro">
+<div><div class="title"><h1>Eval runs</h1><a class="help" href="/demo/help/#page-runs" aria-label="Help: how to read this page" title="Help: how to read this page">?</a></div>
+<p class="note">Every gate run in the evidence store, newest first: its tasks, scores against their thresholds, samples, cost (Inspect's, from the catalogue's prices) and duration (from the .eval log). <a href="/demo/help/#page-runs">Learn more</a></p></div>
+<form class="filter" method="get" action="/demo/runs/">
+<label>Subject <select name="subject"><option value="">any</option><option value="gemini-3.5-flash">gemini-3.5-flash</option><option value="gemini-3.8-flash">gemini-3.8-flash</option><option value="support/chat">support/chat</option></select></label>
+<label>Status <select name="status"><option value="">any</option><option>passed</option><option>failed</option><option>error</option><option selected>incomplete</option><option>cancelled</option></select></label>
+<label>Cloud <select name="cloud"><option value="">any</option><option>gcp</option></select></label>
+<button>Show</button></form>
+</div>
+<div id="runs">
+<p class="mute">0 runs · page 1 of 1</p>
+<div class="scroll stack"><table class="stack">
+<thead><tr class="head"><th>When</th><th>Subject</th><th>Cloud</th><th>Status</th><th>Type / trigger</th><th>Task</th><th>Scores <a class="help" href="/demo/help/#term-threshold" aria-label="Help: scores and thresholds" title="Help: scores and thresholds">?</a></th><th>Samples</th><th>Cost</th><th>Duration</th><th>Logs</th></tr></thead>
+
+</table></div>
+<p class="pager">
+</p></div>
+
+</main>
+</body>
+</html>

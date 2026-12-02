@@ -37,7 +37,7 @@ every call leaves a usage record, and new models are approved on evidence from <
 </figure>
 </div>
 
-<p class="od-caption">The <a href="dashboard/">OneDoorAI dashboard</a>, new in 1.1.4, with demo data.</p>
+<p class="od-caption">The <a href="dashboard/">OneDoorAI dashboard</a>, new in 1.1.4, with demo data. <a href="/demo/">Try the demo</a>: every page, made-up data, nothing to install.</p>
 
 ```bash
 pip install onedoorai

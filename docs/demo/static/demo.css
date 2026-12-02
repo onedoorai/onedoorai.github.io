@@ -1,0 +1,6 @@
+/* The demo's banner (the dashboard's own styles are unchanged). */
+.demo-banner { background: #FEF3C7; color: #422006; border-bottom: 1px solid #F2A93B; padding: 8px 16px;
+               font-size: 14px; line-height: 1.5; text-align: center; }
+.demo-banner a { color: #7C2D12; font-weight: 600; }
+@media (prefers-color-scheme: dark) { .demo-banner { background: #422006; color: #FEF3C7; border-bottom-color: #B45309; }
+                                      .demo-banner a { color: #FFD58A; } }

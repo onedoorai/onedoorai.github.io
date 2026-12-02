@@ -9,4 +9,7 @@ mkdocs build --strict               # the site, in site/
 ```
 
 `.github/workflows/pages.yml` builds with `mkdocs build --strict` and publishes to GitHub Pages on every push to main.
-Content describes the released OneDoorAI 1.1.4 only. Fonts: [docs/assets/fonts/OFL.txt](docs/assets/fonts/OFL.txt).
+Content describes the released OneDoorAI 1.1.4 only.
+
+The demo dashboard at `/demo/` (made-up data, static) is built from a released tag with `scripts/build_demo.py`; see
+the script's first lines for the steps. Rebuild it at each release. Fonts: [docs/assets/fonts/OFL.txt](docs/assets/fonts/OFL.txt).
