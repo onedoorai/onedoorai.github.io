@@ -13,9 +13,12 @@ Three kinds of file hold an organisation's settings, usually in its [onboarding 
 | `settings/teams/<team>.yaml` | the platform team; the team's owner approves | one team: its project, models, budget, limits, keys, people, agents and tools |
 | `settings/platform.json` | the platform team | the Google Cloud edition's switches (or `PLATFORM_TFVARS`) |
 
+The [open edition](../open-edition/settings.md) reads the same catalogue and team files (every team with `cloud: vm`);
+its own switches are environment settings in `open/.env`.
+
 Every rule is checked by the plan on every pull request. The rules themselves are in
-[core/settings](https://github.com/fluxorsoft/onedoorai/tree/v1.1.4/core/settings), and the
-[example settings](https://github.com/fluxorsoft/onedoorai/tree/v1.1.4/settings/example) are a working starting point.
+[core/settings](https://github.com/fluxorsoft/onedoorai/tree/v1.1.5/core/settings), and the
+[example settings](https://github.com/fluxorsoft/onedoorai/tree/v1.1.5/settings/example) are a working starting point.
 
 ## The catalogue
 
@@ -34,12 +37,13 @@ Every rule is checked by the plan on every pull request. The rules themselves ar
 | `tool_servers` | tool servers (MCP) by name and address | [agents and tools](../google-cloud/agents.md#tool-servers-mcp) |
 | `provider_tools` | provider tools a team may ask for, each with a reason, a residency note and a price | [agents and tools](../google-cloud/agents.md#the-providers-own-tools) |
 | `evals` (schema 3) | the eval team, its judge, named suites, `changed` and `stale_days` | [governed evaluation](../evaluation/gate.md) |
-| `adapters` (schema 3) | the adapter of each kind, by name | [adapters and levels](../concepts/adapters.md) |
+| `adapters` (schema 3) | the adapter of each kind, by name: `model_provider`, `guardrail`, `identity`, `cost_sink`, `evidence_store`, and `key_store` (since 1.1.5) | [adapters and levels](../concepts/adapters.md) |
 
 ## A team file
 
 | Field | Meaning | Read |
 |---|---|---|
+| `cloud` | `vm` for a team on the open edition (since 1.1.5): no cloud project or service account | [open edition settings](../open-edition/settings.md#a-team-on-the-vm-cloud-vm) |
 | `owner` | who owns the team, and is told about its budget | [rules as files](../concepts/rules-as-files.md#a-team-file) |
 | `project` | where its model calls run and are billed; one team per project | [teams and keys](../concepts/teams-and-keys.md) |
 | `residency` | a residency rule from the catalogue | [rules as files](../concepts/rules-as-files.md#a-team-file) |
@@ -58,7 +62,7 @@ Every rule is checked by the plan on every pull request. The rules themselves ar
 ## The platform's settings
 
 The Google Cloud edition's switches are the variables of
-[clouds/gcp/platform/variables.tf](https://github.com/fluxorsoft/onedoorai/blob/v1.1.4/clouds/gcp/platform/variables.tf),
+[clouds/gcp/platform/variables.tf](https://github.com/fluxorsoft/onedoorai/blob/v1.1.5/clouds/gcp/platform/variables.tf),
 each off unless set. The main ones:
 
 | Switch | What it does | Read |
@@ -73,7 +77,7 @@ each off unless set. The main ones:
 | `check_tool_traffic` | the guardrail reads tool calls and answers as they pass | [agents and tools](../google-cloud/agents.md#checking-tool-traffic-on-the-way-check_tool_traffic) |
 | `audit_record`, `vpc_sc`, `cmek_keys` | the daily admin record, a data perimeter, your own encryption keys | [governance](../google-cloud/governance.md) |
 | `eval_gate` | the eval gate as a mode of the runner job, and the write-once evidence bucket | [running it](../google-cloud/operations.md#the-eval-gate-eval_gate) |
-| `dashboard` | the read-only dashboard behind IAP: `members`, `domain`, `memory`, `maximum`, `max_bytes`, `days` (since 1.1.4) | [the dashboard](../dashboard/running.md#on-google-cloud) |
+| `dashboard` | the read-only dashboard behind IAP: `members`, `domain`, `memory`, `maximum`, `max_bytes`, `days` (since 1.1.4); `min_instances` (since 1.1.5) | [the dashboard](../dashboard/running.md#on-google-cloud) |
 
 Two gateway environment settings are not Terraform switches: `MODEL_INFO_ON=1` (model facts for evaluators) and
 `TASK_IN_SPEND_LOGS=1` (the task id in LiteLLM's spend logs). Both are off by default

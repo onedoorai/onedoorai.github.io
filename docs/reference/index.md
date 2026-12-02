@@ -12,5 +12,5 @@ description: "The contract, the settings, the Python package and images, and lic
 | [Python package and images](package.md) | the `onedoorai` commands and modules, and the signed images |
 | [Licences](licences.md) | OneDoorAI's licence and those of what it runs |
 
-This site describes OneDoorAI **1.1.4**. The source of truth is the repository at its tag,
-[fluxorsoft/onedoorai at v1.1.4](https://github.com/fluxorsoft/onedoorai/tree/v1.1.4).
+This site describes OneDoorAI **1.1.5**. The source of truth is the repository at its tag,
+[fluxorsoft/onedoorai at v1.1.5](https://github.com/fluxorsoft/onedoorai/tree/v1.1.5).

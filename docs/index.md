@@ -37,7 +37,7 @@ every call leaves a usage record, and new models are approved on evidence from <
 </figure>
 </div>
 
-<p class="od-caption">The <a href="dashboard/">OneDoorAI dashboard</a>, new in 1.1.4, with demo data. <a href="/demo/">Try the demo</a>: every page, made-up data, nothing to install.</p>
+<p class="od-caption">The <a href="dashboard/">OneDoorAI dashboard</a>, with demo data. <a href="/demo/">Try the demo</a>: every page, made-up data, nothing to install.</p>
 
 ```bash
 pip install onedoorai
@@ -92,6 +92,14 @@ OneDoorAI is not affiliated with BerriAI, Google or the UK AI Security Institute
     on evidence stored write-once, through reviewed pull requests.
     [Governed evaluation](concepts/governed-evaluation.md)
 
+-   **Runs on one VM too**
+
+    ---
+
+    The open edition runs on any Linux VM with Docker Compose, with no cloud project: the same settings and rules, an
+    open-source guardrail on every question and answer, and write-once evidence in S3-compatible storage.
+    [Open edition](open-edition/index.md)
+
 -   **A read-only dashboard**
 
     ---
@@ -119,12 +127,18 @@ OneDoorAI is not affiliated with BerriAI, Google or the UK AI Security Institute
 
 ## What is in the release
 
-OneDoorAI 1.1.4 has one edition, for **Google Cloud**: LiteLLM on Cloud Run in two regions behind one private address,
-Gemini on Vertex AI in each team's own project, Model Armor on every message and every answer, keys in Secret Manager,
-the usage record in BigQuery, and delivery by GitHub Actions with no stored passwords. The read-only
-[dashboard](dashboard/index.md) is a switch of that edition, and also runs in Compose with PostgreSQL for the usage
-records and a folder for the evidence.
-[The Google Cloud edition](google-cloud/index.md) describes it, and [the contract](reference/contract.md) says what any
+OneDoorAI 1.1.5 has two editions, from the same settings files and the same rules:
+
+- **[Google Cloud](google-cloud/index.md)**: LiteLLM on Cloud Run in two regions behind one private address, Gemini on
+  Vertex AI in each team's own project, Model Armor on every message and every answer, keys in Secret Manager, the
+  usage record in BigQuery, and delivery by GitHub Actions with no stored passwords.
+- **[Open](open-edition/index.md)** (new in 1.1.5): one Linux VM with Docker Compose and no cloud project. The door
+  checks every question and answer with the open guardrail (a rule check and Presidio, plus a prompt-injection
+  classifier when you choose it); models through the Gemini API and Ollama; usage records in PostgreSQL; evidence
+  write-once in SeaweedFS or Cloudflare R2. What we measured to choose its defaults is public:
+  [guardrail findings](open-edition/guardrail-findings.md).
+
+The read-only [dashboard](dashboard/index.md) runs with either. [The contract](reference/contract.md) says what any
 edition must provide.
 
 You can try the door on your own machine first, with no cloud account and no cost:

@@ -53,17 +53,20 @@ quoted.
 
 | Item | Cost |
 |---|---|
-| Cloud Run service, minimum 0 instances, billed only while answering | $0.000024 per vCPU-second, $0.0000025 per GiB-second, $0.40 per million requests; free each month per billing account: 180,000 vCPU-seconds, 360,000 GiB-seconds, 2 million requests (Tier 1 regions; London is Tier 2, with higher rates). *Estimate:* 2,000 page views a month is about 1,000 vCPU-seconds and 2,000 GiB-seconds: inside the free tier; without it, under $0.10 a month |
+| Cloud Run service, minimum 0 instances (`dashboard.min_instances`, since 1.1.5), billed only while answering | $0.000024 per vCPU-second, $0.0000025 per GiB-second, $0.40 per million requests; free each month per billing account: 180,000 vCPU-seconds, 360,000 GiB-seconds, 2 million requests (Tier 1 regions; London is Tier 2, with higher rates). *Estimate:* 2,000 page views a month is about 1,000 vCPU-seconds and 2,000 GiB-seconds: inside the free tier; without it, under $0.10 a month |
 | Identity-Aware Proxy | no charge for IAP on Google Cloud resources |
 | Load balancer and DNS | the existing internal load balancer: a backend service and a host rule, no new forwarding rule. One private DNS zone (*estimate:* $0.20 a month) |
 | BigQuery queries | on-demand $6.25 per TiB scanned, the first 1 TiB each month free. *Estimate:* 1 million records in the 90-day window are about 0.5 GB: about $0.003 a page that reads them all. The cap bounds any one query at $0.06 |
 | Cloud Storage reads | *estimate:* well under $0.01 a month; evidence is kept in memory once read |
 | The image in Artifact Registry | *estimate:* about 0.6 GB at $0.10 per GB a month: about $0.06 a month |
 
-One minimum instance, to avoid the [first request's wait](running.md#the-first-request-to-a-fresh-instance), is an
-instance that runs all the time, at the Cloud Run prices above.
+Always on (`dashboard.min_instances: 1`, since 1.1.5, off by default): one instance runs all the time, so no first
+request waits for one to start (its CPU is still given only while it answers, so its first page still reads the
+evidence: see [the first request](running.md#the-first-request-to-a-fresh-instance)). *Estimate:* about $50 a month
+for 1 vCPU and 512 MiB in a Tier 1 region with instance-based rates; the dashboard's default 2 GiB costs more. Check
+Cloud Run's current prices for your region.
 
-In Compose, the dashboard and PostgreSQL cost nothing beyond the machine they run on.
+In Compose and on the [open edition](../open-edition/dashboard.md), the dashboard and PostgreSQL cost nothing beyond the machine they run on.
 
 ## Built for more than one cloud
 

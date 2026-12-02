@@ -13,6 +13,17 @@ be checked whole is refused. If the check cannot run, or did not run fully, the 
 
 The core fails closed for every guardrail adapter: a raise, a timeout or an incomplete check refuses the call.
 
+## Two editions, one rule
+
+| Edition | Guardrail | Read |
+|---|---|---|
+| Google Cloud | Model Armor, through a guardrail of OneDoorAI's own | below |
+| Open (since 1.1.5) | the open guardrail: a rule check, Presidio and, when chosen, a prompt-injection classifier | [the open guardrail](../open-edition/guardrail.md) |
+
+Both fail closed, hold streamed answers until checked, refuse with the same shape of message, and answer `503
+guardrail_unavailable` when a check cannot be asked. The measurements behind the open guardrail's defaults, and lessons
+that apply to any guardrail, are in [guardrail findings](../open-edition/guardrail-findings.md).
+
 ## What the guardrail reads
 
 The Google Cloud edition's guardrail is [Model Armor](https://cloud.google.com/security/products/model-armor), through
@@ -41,6 +52,14 @@ Content blocked by Model Armor (modelarmor: a filter was not run)
 
 An app should show the message and not parse more than the word `blocked`. An evaluation can count refusals by filter.
 The usage record keeps the filters too, in its `filters` field.
+
+On the open edition the refusal has the same shape and names the layer:
+
+```
+Content blocked by rules (rules: card_number)
+Content blocked by presidio (presidio: CREDIT_CARD)
+Content blocked by classifier (classifier: prompt_injection)
+```
 
 ## When the guardrail cannot be asked
 

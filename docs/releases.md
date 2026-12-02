@@ -1,21 +1,84 @@
 ---
 title: "Releases"
-description: "What OneDoorAI 1.1.1, 1.1.2, 1.1.3 and 1.1.4 changed."
+description: "What OneDoorAI 1.1.1, 1.1.2, 1.1.3, 1.1.4 and 1.1.5 changed."
 ---
 
 # Releases
 
 Each release is a tag of [fluxorsoft/onedoorai](https://github.com/fluxorsoft/onedoorai/releases), the
 [onedoorai](https://pypi.org/project/onedoorai/) package at the same version, and signed images at
-`ghcr.io/fluxorsoft/onedoorai/{gateway,runner,app,dashboard}` (dashboard since 1.1.4).
+`ghcr.io/fluxorsoft/onedoorai/{gateway,runner,app,dashboard}` (dashboard since 1.1.4) and, since 1.1.5,
+`ghcr.io/fluxorsoft/onedoorai/{door,door-classifier,door-gpu,runner-open}`.
 Additions are off by default: a deployment upgraded with the same
 settings behaves as before, except for the fixes.
+
+## 1.1.5
+
+2 December 2026. [Release on GitHub](https://github.com/fluxorsoft/onedoorai/releases/tag/v1.1.5).
+`pip install onedoorai==1.1.5`. LiteLLM stays at 1.110.3; Inspect at 0.3.292. Additions are off unless chosen: a 1.1.4
+deployment on Google Cloud upgraded with the same settings behaves as before, and its plan changes the images only.
+Fourteen adapters are Certified for 1.1.5 by a live run ([levels](concepts/adapters.md#the-levels-in-115)).
+
+**Additions**
+
+- **The open edition on one VM** ([open edition](open-edition/index.md)). `open/compose.yaml` runs the door with the
+  open guardrail on every question and answer, its admin service, PostgreSQL for LiteLLM and the usage records,
+  SeaweedFS for write-once evidence, and, in profiles, Ollama, the runner's jobs and the dashboard behind OIDC sign-in.
+  Every port is on 127.0.0.1. `open/setup.sh` makes the secrets with random values that are never printed. An example
+  systemd timer runs the daily jobs.
+- **`clouds/vm`**: the settings module in a Terraform root that only writes files: the door's LiteLLM config, and the
+  runner's teams and keys lists. It refuses settings the VM cannot serve, with every reason. A team with `cloud: vm`
+  needs no cloud project or service account ([settings](open-edition/settings.md)).
+- **The open guardrail**, three layers on one bridge that fails closed, holds streamed answers until checked, and
+  refuses with the layer and filter named ([the open guardrail](open-edition/guardrail.md)):
+    - the rule check (`rules`): card numbers, UK bank details, IBANs with their check digits, UK National Insurance
+      numbers, links to hosts not allowed, and narrowed injection phrases ("developer mode" alone no longer refuses);
+    - Presidio (`presidio`), with spaCy `en_core_web_sm` in the image, threshold 0.5, and the public suffix list kept
+      offline;
+    - a prompt-injection classifier (`classifier`): Qwen3Guard-Gen-0.6B (Apache-2.0, in the classifier image), or Llama
+      Prompt Guard 2 86M, which you download under its licence. It is off on a machine without a GPU: every usage
+      record then says `"prompt_injection": "off"`, and the dashboard shows **prompt injection not checked**.
+- **What we measured, and why these defaults**: [guardrail findings](open-edition/guardrail-findings.md), with 154
+  synthetic cases, the candidate models, the recommended stack's results, the lessons, and the choice of write-once
+  storage.
+- **New adapters**, all Certified for 1.1.5: model providers `gemini` (the Gemini API) and `ollama`; evidence store
+  `s3` (write-once by `If-None-Match: *`, with a write-once check; [evidence](open-edition/evidence.md)); a new kind,
+  the key store, with `secret-manager` (the default, the key step's own code, Community) and `files`
+  ([the key store](open-edition/key-store.md)); guardrails `rules`, `presidio` and `classifier`.
+- **The runner's jobs on the VM**: `onedoorai keys --teams` makes and updates the teams, budgets and limits from the
+  settings; `onedoorai audit --store` writes the admin record to an evidence store.
+- **New images**: `door`, `door-classifier`, `door-gpu` (the GPU profile: built and published, not tested live on a
+  GPU; the classifier's speed on a T4 measured separately, [the GPU profile](open-edition/gpu.md)) and `runner-open`.
+  The standard `gateway` image sets `CHECKPOINT_DISABLE=1`, so Prisma's command line no longer calls
+  checkpoint.prisma.io when the gateway starts (the door images have it too).
+- **The dashboard's first page is faster.** It reads 64 evidence documents at once, and starts reading when it starts.
+  Measured with 1,000 runs: 3.7 s before, 1.2 s now (on Cloud Run, live: 16.9 s with 1.1.4, 6.6 to 10.5 s now). On
+  Google Cloud an optional `dashboard.min_instances` (default 0) keeps instances running
+  ([the first request](dashboard/running.md#the-first-request-to-a-fresh-instance)).
+
+**Fixes, found by the release tests**
+
+- **On Google Cloud, a token from the metadata server is kept** until 5 minutes before it expires, instead of being
+  fetched for every call (the dashboard's parallel reads, and the gcs, bigquery and model-armor adapters).
+- **`onedoorai gate --summaries` writes a summary file only for a run whose evidence the store accepted** (the Google
+  Cloud edition's workflow already copied only stored summaries).
+- **The scorecard's usage line says `--model-base-url`**, as the [evaluation page](evaluation/index.md) does.
+
+**Tested live**, 2 December 2026:
+
+- **The open edition** on one Linux VM (4 vCPU, 16 GB, no GPU): the door with the classifier on the CPU and the
+  standard door; Ollama, a fallback to the local model, and the Gemini API with a gate run; `clouds/vm` and the files
+  key store; evidence in SeaweedFS and Cloudflare R2, write-once and locked; PostgreSQL usage records, budgets, the
+  admin records and the systemd timer; the dashboard behind oauth2-proxy ([what was tested](open-edition/running.md#what-was-tested)).
+- **The Google Cloud edition**: a v1.1.4 deployment upgraded to 1.1.5, its plan changing the images only, and the
+  seven adapters of 1.1.4 passing again ([security and testing](google-cloud/security.md#115-live-2-december-2026)).
+- **Not tested live**: the GPU profile.
 
 ## 1.1.4
 
 2 December 2026. [Release on GitHub](https://github.com/fluxorsoft/onedoorai/releases/tag/v1.1.4).
 `pip install onedoorai==1.1.4`. LiteLLM stays at 1.110.3. All seven adapters are Certified for 1.1.4 by a live run
-([levels](concepts/adapters.md#the-levels-in-114)).
+([levels](concepts/adapters.md#levels)).
 
 **Additions**
 

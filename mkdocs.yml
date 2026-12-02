@@ -8,7 +8,7 @@ repo_url: https://github.com/fluxorsoft/onedoorai
 repo_name: fluxorsoft/onedoorai
 edit_uri: ""
 copyright: >-
-  OneDoorAI is open source (<a href="https://github.com/fluxorsoft/onedoorai/blob/v1.1.4/LICENSE">Apache-2.0</a>).
+  OneDoorAI is open source (<a href="https://github.com/fluxorsoft/onedoorai/blob/v1.1.5/LICENSE">Apache-2.0</a>).
   Made by <a href="https://getpipewright.dev/">Fluxor Software</a>.
   <a href="https://getpipewright.dev/contact.html">Contact</a>.
 
@@ -107,6 +107,18 @@ nav:
       - Agents and tools: google-cloud/agents.md
       - Cost reports: google-cloud/cost-reports.md
       - Security and testing: google-cloud/security.md
+  - Open edition:
+      - open-edition/index.md
+      - Get started: open-edition/getting-started.md
+      - Settings: open-edition/settings.md
+      - Models: open-edition/models.md
+      - The open guardrail: open-edition/guardrail.md
+      - Guardrail findings: open-edition/guardrail-findings.md
+      - The key store: open-edition/key-store.md
+      - Evidence in S3 storage: open-edition/evidence.md
+      - The dashboard: open-edition/dashboard.md
+      - The GPU profile: open-edition/gpu.md
+      - Running it: open-edition/running.md
   - Governed evaluation:
       - evaluation/index.md
       - The eval gate: evaluation/gate.md

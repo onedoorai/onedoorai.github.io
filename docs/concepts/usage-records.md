@@ -16,10 +16,11 @@ the answer.
 | `ok`, `error`, `error_code` | whether it succeeded, and why not |
 | `filters` | for a guardrail's refusal, the filters it named (since 1.1.3) |
 | `usage_known`, `usage_from`, `usage_estimate` | for a streamed answer the guardrail refused: whether its tokens and cost are known, and from where (since 1.1.4) |
+| `prompt_injection` | only on the open edition's door: `off` when its prompt-injection classifier is off, else the classifier's model (since 1.1.5) |
 | `task` | the task id from `X-Task-Id`, when given |
 | `agent`, `acting_for` | the agent that called, and the person it acted for |
 | `tool`, `tool_server` | for a tool server call, the tool and its server |
-| `cloud`, `gateway`, `door` | where it ran: `gcp` or `local`, `litellm`, and `apps` or `developers` |
+| `cloud`, `gateway`, `door` | where it ran: `gcp`, `vm` (the open edition) or `local`, `litellm`, and `apps` or `developers` |
 
 [The contract](../reference/contract.md#6-the-usage-record) has every field with the record version that added it.
 
@@ -44,6 +45,7 @@ an estimate that cannot see thinking tokens); `usage_known: false` with zeros wh
 The line on standard output, always. In the Google Cloud edition, Cloud Logging copies it to BigQuery. Since 1.1.4 a
 deployment can also send each record to PostgreSQL (`COST_SINK=postgres`): the same fields, written on a background
 thread, so the database never holds up or fails a call ([adapters](adapters.md#postgresql-and-files-for-any-machine)).
+The [open edition](../open-edition/index.md) writes its records to PostgreSQL this way.
 
 ## Cost by team, person and task
 

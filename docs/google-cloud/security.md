@@ -35,9 +35,19 @@ Report a fault privately through
 
 ## What was tested, and what was not
 
+### 1.1.5, live, 2 December 2026
+
+A v1.1.4 deployment was upgraded to 1.1.5: its plan changed the images only, and a second plan found nothing. Vertex AI,
+PostgreSQL, the files and Cloud Storage evidence stores, BigQuery, Model Armor and the Google identity adapter passed
+again, each Certified for 1.1.5 ([adapters and levels](../concepts/adapters.md#the-levels-in-115)). The gateway no
+longer calls `checkpoint.prisma.io` when it starts. The dashboard's first `/runs` over 1,000 runs took 6.6 to 10.5 s
+(16.9 s with 1.1.4), and `dashboard.min_instances` kept instances running and went back to 0
+([the first request](../dashboard/running.md#the-first-request-to-a-fresh-instance)). The open edition was tested
+live the same day ([what was tested](../open-edition/running.md#what-was-tested)).
+
 ### The adapters, live, 1 and 2 December 2026
 
-Each of the seven built-in adapters passed its live test for 1.1.4: `vertex`, `model-armor`, `google`, `bigquery` and
+Each of the seven built-in adapters of 1.1.4 passed its live test for 1.1.4: `vertex`, `model-armor`, `google`, `bigquery` and
 `gcs` against the real services from an onboarding repository, and `postgres` and `files` on a reference machine with a
 real PostgreSQL. That is what makes each Certified ([adapters and levels](../concepts/adapters.md#levels)).
 
@@ -89,7 +99,7 @@ other run holds it).
 teams; both failovers; drift; key rotation; the alerts for models and for settings; BigQuery usage; 600 calls from one
 client at 114 a second (`GET /v1/models`, median 165 ms, no errors); teardown.
 
-**Every change** ([ci.yml](https://github.com/fluxorsoft/onedoorai/blob/v1.1.4/.github/workflows/ci.yml)): the image as
+**Every change** ([ci.yml](https://github.com/fluxorsoft/onedoorai/blob/v1.1.5/.github/workflows/ci.yml)): the image as
 it ships, with the real LiteLLM, pretend models and a pretend Model Armor: what was shown to Model Armor, forbidden words
 in every place a request can hold them, answers streamed and whole, skipped and failed checks, long requests. The same
 tests fail on the first build's setup.
@@ -99,7 +109,7 @@ tests fail on the first build's setup.
 injection after 119,000 harmless characters is found.
 
 **Deployed whole** on 22 November 2026 from the published images (the runner with our settings added), trial size, two
-regions: all 35 checks ([apps/check.py](https://github.com/fluxorsoft/onedoorai/blob/v1.1.4/apps/check.py)) as each of
+regions: all 35 checks ([apps/check.py](https://github.com/fluxorsoft/onedoorai/blob/v1.1.5/apps/check.py)) as each of
 the two teams, with real models and the real Model Armor; a streamed answer with a card number is blocked, and a clean
 one passes; the settings plan finds no change. The failover, drift, rotation, alert and load tests above ran on the
 first build, and were not repeated.

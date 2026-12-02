@@ -6,7 +6,7 @@ description: "An organisation's settings, apart from the gateway's code: which r
 # The onboarding repository
 
 An organisation's settings live apart from the gateway's code, in a private repository made from the
-[onboarding/](https://github.com/fluxorsoft/onedoorai/tree/v1.1.4/onboarding) template: which release runs, which models
+[onboarding/](https://github.com/fluxorsoft/onedoorai/tree/v1.1.5/onboarding) template: which release runs, which models
 and places are allowed, and one file per team. Nothing in it is code.
 
 Keep it **private**: its settings name projects, and its workflow logs show them.

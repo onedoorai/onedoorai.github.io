@@ -15,7 +15,7 @@ Every page has plain-words help, works on a phone, and is written for any cloud.
 The pictures below use demo data (synthetic: example.com people, an example bucket).
 
 !!! tip "Try the demo"
-    [Open the demo dashboard](../demo/index.html): the released 1.1.4 dashboard, saved page by page with made-up data. Click
+    [Open the demo dashboard](../demo/index.html): the released dashboard, saved page by page with made-up data. Click
     through the catalogue, the eval runs, one run's samples, the guardrail scorecard and Inspect View, with nothing to
     install. In the demo, the runs filter offers saved choices only; your own dashboard reads your store live.
 
@@ -60,6 +60,10 @@ history in Git: status changes, team model moves and summaries added, each with 
 
 Per team: attacks stopped and false refusals from the guardrail scorecard's runs, with their trend; and the refusals at
 the door by filter, from the usage records.
+
+On the [open edition](../open-edition/dashboard.md) (since 1.1.5), every usage record says whether the door checked
+prompt injection. The page counts, per team, the calls that went through a door with its classifier off, and marks the
+team in amber: **prompt injection not checked**.
 
 ![The guardrail scorecard: one card per team with attacks stopped, false refusals, a trend line and the refusals at the door](../assets/images/dashboard/guardrails.png)
 

@@ -49,7 +49,7 @@ docker compose -f local/compose.yaml --profile dashboard up -d
   (`DASHBOARD_EMAIL_DOMAINS`): a user of another domain signs in at the provider and is then refused (403).
 - oauth2-proxy reads the provider's discovery document from inside its container, and your browser is sent to the same
   issuer, so the provider must be reachable at one address from both. For a test provider on your own machine, the
-  [DASHBOARD page](https://github.com/fluxorsoft/onedoorai/blob/v1.1.4/docs/DASHBOARD.md#compose) gives the settings
+  [DASHBOARD page](https://github.com/fluxorsoft/onedoorai/blob/v1.1.5/docs/DASHBOARD.md#compose) gives the settings
   that split the two addresses.
 - The clone and the evidence folder must be readable by the dashboard's user (65532). A clone made under a strict
   umask answers 500 on every page until `chmod -R go+rX`.
@@ -71,6 +71,7 @@ Platform setting `dashboard`, off by default; nothing is made without it:
 | `domain` | `dashboard.<domain>` | its private name on the internal load balancer |
 | `memory` | `2Gi` | |
 | `maximum` | 2 | instances; none run while nobody is looking |
+| `min_instances` | 0 | (since 1.1.5) instances kept running, so nobody waits for one to start; from 0 to `maximum` |
 | `max_bytes` | 10 GiB | the most one usage query may bill; a bigger query is refused and bills nothing |
 | `days` | 90 | how far back usage records are read |
 
@@ -91,14 +92,30 @@ If the primary region is down, the dashboard is down with it; the doors are not 
 ### The first request to a fresh instance
 
 No instance runs while nobody is looking, so the first page after a quiet time takes a few seconds to start (5.9 s in
-the live test). With many runs there is one more wait: the first request to a new instance that needs every run's
-evidence (the runs and guardrails pages) reads each run's evidence once, 7 to 15 s at 1,000 runs. After that every page
-is fast, because evidence never changes and is kept in memory.
+the live test of 1.1.4). With many runs there is one more wait: a new instance reads each run's evidence once (the runs
+and guardrails pages need all of it). After that every page is fast, because evidence never changes and is kept in
+memory.
 
-To avoid that wait, set one minimum instance, which costs an instance that runs all the time. The Google Cloud edition
-of 1.1.4 has no setting for it: the platform sets the minimum to 0, and a change made by hand
-(`gcloud run services update <dashboard service> --region <primary region> --min-instances 1`) is set back to 0 by the
-next deploy. In Compose the dashboard runs all the time, so only its first request after a start waits.
+Since 1.1.5 the dashboard reads 64 documents at once (`DASHBOARD_READERS`) and starts reading as soon as it starts
+(`DASHBOARD_WARM`, on by default); a page asked meanwhile waits for that read.
+
+| Where | 1,000 runs, the first `/runs` | 1.1.4 | 1.1.5 |
+|---|---|---|---|
+| The tests' fixture | a store answering in 50 ms a read | 3.7 s | 1.2 s; 0.45 s when the instance had started 5 s before the first request |
+| Cloud Run, live | 1 vCPU, a new instance | 16.9 s | 6.6 to 10.5 s |
+
+**`dashboard.min_instances`** (since 1.1.5, default 0) keeps instances running.
+
+- **What it does**: it saves the instance's start, so nobody waits for one to start. It costs an instance that runs
+  all the time: about $50 a month for 1 vCPU and 512 MiB in a Tier 1 region with instance-based rates, more with the
+  dashboard's default 2 GiB. Check Cloud Run's current prices for your region.
+- **What it does not do**: Cloud Run gives an instance CPU only while it answers a request (`cpu_idle`), so the read
+  started at start-up mostly waits for the first request, and a kept instance's first page still does the reading.
+  In the live test the runs page took 8.4 s over 17 runs after the kept instance had been idle for ten minutes, and the
+  API's runs 0.09 s after it.
+
+In Compose, and on the [open edition](../open-edition/dashboard.md), the dashboard has its CPU all the time, so the
+read finishes soon after a start.
 
 ## Inspect View
 
@@ -111,4 +128,7 @@ with `inspect view` on your own machine. `DASHBOARD_VIEW=off` keeps the download
 Every setting is a flag of `onedoorai dashboard` or an environment variable, and `onedoorai dashboard --help` lists
 them: the settings folder and their history, the adapters, the evidence store and the cost sink, the byte cap and the
 days read, the address and port, the sign-in mode, Inspect View, the pounds-per-dollar rate (`DASHBOARD_GBP_PER_USD`),
-and who to ask on the help page (`DASHBOARD_HELP_CONTACT`, else "your platform team").
+and who to ask on the help page (`DASHBOARD_HELP_CONTACT`, else "your platform team"). Since 1.1.5:
+`DASHBOARD_WARM` (on: read every run's evidence at start; off: on the first page that needs it), `DASHBOARD_READERS`
+(documents read at once, default 64), and `EVIDENCE_STORE=s3` with `EVIDENCE_BUCKET`, `EVIDENCE_S3_ENDPOINT` and its
+credentials ([evidence in S3-compatible storage](../open-edition/evidence.md)).

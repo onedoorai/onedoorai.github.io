@@ -1,0 +1,87 @@
+---
+title: "Open edition"
+description: "OneDoorAI on one Linux VM with Docker Compose: no cloud project, the same settings and rules, the open guardrail on every question and answer."
+---
+
+# Open edition
+
+OneDoorAI on one Linux machine with Docker Compose, with no cloud project and no cloud account. It is protected from the
+first call, and it uses the same settings files and the same rules as the
+[Google Cloud edition](../google-cloud/index.md). New in 1.1.5.
+
+- **The door**: the request filter and LiteLLM, with the [open guardrail](guardrail.md) on every question and every
+  answer, streamed answers held until checked.
+- **Team keys, budgets and limits**, made from the settings by the runner's key step.
+- **Usage records in PostgreSQL**: the door's role may only insert them, the dashboard's may only read them.
+- **The eval gate with Inspect**, and write-once evidence in S3-compatible storage: SeaweedFS on the VM, or Cloudflare
+  R2 ([evidence](evidence.md)).
+- **The read-only dashboard** behind OIDC sign-in ([the dashboard](dashboard.md)).
+
+Models: Gemini through the Gemini API, and local models through Ollama ([models](models.md)).
+
+## When to choose it
+
+| Choose the open edition when | Choose the Google Cloud edition when |
+|---|---|
+| you want one governed door without a cloud project, on a machine you already run | your teams' model calls should run in, and be billed to, each team's own Google Cloud project |
+| one machine is enough for your traffic | you need two regions with automatic failover behind one private address |
+| local models (Ollama) or the Gemini API serve your needs | you want Gemini on Vertex AI and Model Armor on every message |
+| you want the guardrail to run on your own machines, with open-source layers | you want keyless delivery by GitHub Actions and the Google Cloud governance switches |
+
+Both editions read the same catalogue and team files, are checked by the same rules (`core/settings`), write the same
+usage record, and run the same eval gate. What differs is where things run and which adapters serve them. The open
+edition runs on one machine, so there is no second region to fail over to (a team model can still fall back to another
+of its models), and settings with agents are refused, because agents need a Google identity
+([what the VM refuses](settings.md#what-the-vm-refuses)).
+
+## What runs
+
+`open/compose.yaml` runs these services. Every port is published on 127.0.0.1 only, and the third-party images are
+pinned by digest:
+
+| Service | Image | What it does | Port (127.0.0.1 only) |
+|---|---|---|---|
+| `door` (profile `standard`) | `ghcr.io/fluxorsoft/onedoorai/door` | the door apps call; rule check and Presidio | 4001 |
+| `door-classifier` (profile `classifier`) | `.../door-classifier` | the same, plus the prompt-injection classifier on the CPU | 4001 |
+| `door-gpu` (profile `gpu`) | `.../door-gpu` | the same, classifier on an NVIDIA GPU (built and published, not tested live on a GPU) | 4001 |
+| `door-admin` | `.../door` | LiteLLM's admin API, for the jobs only | 4000 |
+| `postgres` | PostgreSQL 16 | LiteLLM's database, and the usage records (the `usage` database, the cost sink's two roles) | none |
+| `seaweedfs` | SeaweedFS 4.56 | write-once evidence (S3 on 8333, inside the Compose network) | none |
+| `ollama` (profile `ollama`) | Ollama | local models | none |
+| `runner` (profile `jobs`) | `.../runner-open` | the jobs, run with `docker compose run --rm runner ...` | none |
+| `dashboard`, `dashboard-signin` (profile `dashboard`) | `.../dashboard`, oauth2-proxy 7.7.1 | the dashboard, behind OIDC sign-in | 4002 |
+
+Exactly one door runs. Choose it, and the other profiles, with `COMPOSE_PROFILES` in `open/.env`
+(`standard,ollama` by default). Which door to choose is a question of the
+[prompt-injection classifier](guardrail.md#turning-the-classifier-on): off (`standard`), on the CPU (`classifier`), or
+on a GPU (`gpu`).
+
+## What it costs
+
+List prices; check them with your providers.
+
+| Item | Cost |
+|---|---|
+| The VM | one machine; for example 4 vCPU and 16 GB is about $0.15 an hour at a public cloud's list price |
+| Gemini API | the Gemini API's per-token price for your models |
+| Ollama | the VM only |
+| SeaweedFS | the VM's disk |
+| Cloudflare R2 (instead) | free to 10 GB a month, no egress charge |
+| Presidio and the rule check | about 0.4 GB of memory, 12 ms a check |
+| The classifier on a CPU | about 3 GB of memory, seconds a call |
+| A machine with an NVIDIA T4 ([GPU profile](gpu.md)) | roughly £250 to £350 a month when always on, by provider and region |
+
+## In this section
+
+| Page | What it holds |
+|---|---|
+| [Get started](getting-started.md) | what you need, `setup.sh`, the first apply, allowing links, the first teams and keys |
+| [Settings](settings.md) | `clouds/vm`, the catalogue's open adapters, `cloud: vm`, and what the VM refuses |
+| [Models](models.md) | the Gemini API (with a paid key) and Ollama |
+| [The open guardrail](guardrail.md) | the rule check, Presidio and the prompt-injection classifier |
+| [Guardrail findings](guardrail-findings.md) | what we measured, and why these defaults |
+| [The key store](key-store.md) | team keys and the platform's own keys in the `files` key store |
+| [Evidence in S3 storage](evidence.md) | write-once evidence in SeaweedFS or Cloudflare R2, and locks |
+| [The dashboard](dashboard.md) | the read-only dashboard behind oauth2-proxy |
+| [The GPU profile](gpu.md) | the classifier on an NVIDIA GPU |
+| [Running it](running.md) | the daily jobs, security, upgrades and backups |

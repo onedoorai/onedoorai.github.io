@@ -1,6 +1,6 @@
 ---
 title: "Adapters and levels"
-description: "Five kinds of adapter chosen by name, seven built in, and a level for each that says how it was last proven."
+description: "Six kinds of adapter chosen by name, fifteen built in, and a level for each that says how it was last proven."
 ---
 
 # Adapters and levels
@@ -8,15 +8,16 @@ description: "Five kinds of adapter chosen by name, seven built in, and a level 
 ## Adapters
 
 The core of OneDoorAI names no cloud and no gateway. What a cloud provides comes through **adapters**, chosen by name.
-There are five kinds:
+There are six kinds:
 
 | Kind | What it does | Built in |
 |---|---|---|
-| `model_provider` | where models run: deployment rows, place rules, prices from the catalogue | `vertex` (Gemini on Vertex AI) |
-| `guardrail` | checks every message and every answer, or refuses the call | `model-armor` (Model Armor) |
+| `model_provider` | where models run: deployment rows, place rules, prices from the catalogue | `vertex` (Gemini on Vertex AI); `gemini` (the Gemini API) and `ollama` (local models), since 1.1.5 |
+| `guardrail` | checks every message and every answer, or refuses the call | `model-armor` (Model Armor); `rules`, `presidio` and `classifier` (the open guardrail), since 1.1.5 |
 | `identity` | verifies signed identities: agents, the runner, pages behind a proxy | `google` (Google ID tokens and IAP assertions) |
 | `cost_sink` | where usage records go, and how they are read back | `bigquery` (through Cloud Logging); `postgres` (PostgreSQL, any machine) |
-| `evidence_store` | write-once storage for evaluation evidence | `gcs` (Cloud Storage with a retention policy); `files` (a folder, any machine) |
+| `evidence_store` | write-once storage for evaluation evidence | `gcs` (Cloud Storage with a retention policy); `files` (a folder, any machine); `s3` (S3-compatible storage with conditional writes), since 1.1.5 |
+| `key_store` (since 1.1.5) | where the key step writes each key's value, and the eval gate reads eval keys | `secret-manager` (Secret Manager, the default); `files` (a folder, the open edition) |
 
 Each kind is found through a Python entry point group, `onedoorai.<kind>`, so another package can add an adapter
 without a change to OneDoorAI. The interface is `onedoorai.core.adapters`.
@@ -50,8 +51,23 @@ Since 1.1.4, two adapters run without a cloud, both off by default:
 
 The bigquery and postgres cost sinks can also add up records themselves (`aggregate`), so the
 [dashboard](../dashboard/index.md) reads small sums rather than a million rows.
-[OPERATIONS](https://github.com/fluxorsoft/onedoorai/blob/v1.1.4/docs/OPERATIONS.md#the-postgresql-cost-sink-and-the-files-evidence-store)
+[OPERATIONS](https://github.com/fluxorsoft/onedoorai/blob/v1.1.5/docs/OPERATIONS.md#the-postgresql-cost-sink-and-the-files-evidence-store)
 has the details.
+
+## The open edition's adapters
+
+Since 1.1.5, the [open edition](../open-edition/index.md) runs on one VM with these, chosen in its catalogue
+(`adapters: {guardrail: rules, cost_sink: postgres, evidence_store: s3, key_store: files}`):
+
+- **`gemini` and `ollama` model providers**: the Gemini API with a paid-tier key, and local models
+  ([models](../open-edition/models.md)).
+- **`rules`, `presidio` and `classifier` guardrails**: the open guardrail's three layers on one bridge
+  ([the open guardrail](../open-edition/guardrail.md)).
+- **`s3` evidence store**: write-once by `If-None-Match: *`, its own request signing, and a write-once check
+  ([evidence](../open-edition/evidence.md)).
+- **`files` key store**: one version per write, folders 0700 and files 0600 ([the key store](../open-edition/key-store.md)).
+
+On Google Cloud nothing changes: a kind not named gets the built-in Google Cloud adapter, as before.
 
 ## Levels
 
@@ -67,19 +83,28 @@ Levels are written only from a live run's results, never by hand
 (`adapters/<kind>/<name>/level.yaml`). A release in which an adapter is called Certified without its own live pass is
 refused by the publish workflow, and CI fails when the table in the README differs from the files.
 
-## The levels in 1.1.4
+## The levels in 1.1.5
 
-All seven adapters passed a live test for 1.1.4:
+Fourteen adapters passed a live test for 1.1.5. The key store `secret-manager` stays Community: it is the key step's
+existing code behind the new interface.
 
 | Kind | Adapter | Level | Last live pass |
 |---|---|---|---|
-| model_provider | `vertex` | Certified | 1.1.4 (2026-12-01) |
-| guardrail | `model-armor` | Certified | 1.1.4 (2026-12-02) |
-| identity | `google` | Certified | 1.1.4 (2026-12-02) |
-| cost_sink | `bigquery` | Certified | 1.1.4 (2026-12-02) |
-| cost_sink | `postgres` | Certified | 1.1.4 (2026-12-01) |
-| evidence_store | `files` | Certified | 1.1.4 (2026-12-01) |
-| evidence_store | `gcs` | Certified | 1.1.4 (2026-12-02) |
+| model_provider | `gemini` | Certified | 1.1.5 (2026-12-02) |
+| model_provider | `ollama` | Certified | 1.1.5 (2026-12-02) |
+| model_provider | `vertex` | Certified | 1.1.5 (2026-12-02) |
+| guardrail | `classifier` | Certified | 1.1.5 (2026-12-02) |
+| guardrail | `model-armor` | Certified | 1.1.5 (2026-12-02) |
+| guardrail | `presidio` | Certified | 1.1.5 (2026-12-02) |
+| guardrail | `rules` | Certified | 1.1.5 (2026-12-02) |
+| identity | `google` | Certified | 1.1.5 (2026-12-02) |
+| cost_sink | `bigquery` | Certified | 1.1.5 (2026-12-02) |
+| cost_sink | `postgres` | Certified | 1.1.5 (2026-12-02) |
+| evidence_store | `files` | Certified | 1.1.5 (2026-12-02) |
+| evidence_store | `gcs` | Certified | 1.1.5 (2026-12-02) |
+| evidence_store | `s3` | Certified | 1.1.5 (2026-12-02) |
+| key_store | `files` | Certified | 1.1.5 (2026-12-02) |
+| key_store | `secret-manager` | Community | none |
 
 Every adapter is covered by conformance tests with pretend services on every change
-([tests/test_adapters.py](https://github.com/fluxorsoft/onedoorai/blob/v1.1.4/tests/test_adapters.py)).
+([tests/test_adapters.py](https://github.com/fluxorsoft/onedoorai/blob/v1.1.5/tests/test_adapters.py)).
