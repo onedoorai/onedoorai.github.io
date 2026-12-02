@@ -12,7 +12,7 @@ hide:
 <p class="od-lede">OneDoorAI gives every team in an organisation one private address for calling language models. A
 central team decides, in files that are reviewed like code, which teams may use which models, where the calls run and
 who pays, what each team may spend, and what happens when a place is down. Every question and every answer is checked,
-every call leaves a usage record, and new models are approved on evidence from [Inspect](https://inspect.aisi.org.uk/) evaluations.</p>
+every call leaves a usage record, and new models are approved on evidence from <a href="https://inspect.aisi.org.uk/">Inspect</a> evaluations.</p>
 
 [Quickstart](quickstart.md){ .md-button .md-button--primary }
 [Concepts](concepts/index.md){ .md-button }
