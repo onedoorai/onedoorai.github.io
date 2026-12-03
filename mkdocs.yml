@@ -3,14 +3,12 @@ site_url: https://onedoorai.github.io/
 site_description: >-
   OneDoorAI: a governed LLM gateway and eval gate, built on LiteLLM and Inspect, that runs anywhere: on Google Cloud or
   any Linux machine with Docker. One governed door for your teams' AI models. Open source, Apache-2.0.
-site_author: Fluxor Software
 repo_url: https://github.com/fluxorsoft/onedoorai
 repo_name: fluxorsoft/onedoorai
 edit_uri: ""
 copyright: >-
   OneDoorAI is open source (<a href="https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/LICENSE">Apache-2.0</a>).
-  Made by <a href="https://getpipewright.dev/">Fluxor Software</a>, which also makes Pipewright, governed MLOps on Google Cloud.
-  <a href="mailto:hello@getpipewright.dev">hello@getpipewright.dev</a>.
+  Get in touch: <a href="mailto:hello@getpipewright.dev"><strong>hello@getpipewright.dev</strong></a>.
 
 theme:
   name: material
@@ -57,9 +55,6 @@ extra:
     - icon: fontawesome/brands/python
       link: https://pypi.org/project/onedoorai/
       name: onedoorai on PyPI
-    - icon: material/web
-      link: https://getpipewright.dev/
-      name: Fluxor Software
 
 markdown_extensions:
   - admonition

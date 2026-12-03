@@ -181,5 +181,6 @@ You can try the door on your own machine first, with no cloud account and no cos
 
 ## Contact
 
-OneDoorAI is open source, made by Fluxor Software, which also makes Pipewright, governed MLOps on Google Cloud
-([getpipewright.dev](https://getpipewright.dev/)). To get in touch: [hello@getpipewright.dev](mailto:hello@getpipewright.dev).
+<div class="od-contact" markdown>
+**Get in touch:** [**hello@getpipewright.dev**](mailto:hello@getpipewright.dev)
+</div>

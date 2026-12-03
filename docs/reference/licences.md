@@ -5,8 +5,7 @@ description: "OneDoorAI's licence, LiteLLM's, Inspect's, the runner's Terraform,
 
 # Licences
 
-- **OneDoorAI** is [Apache-2.0](https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/LICENSE), made by
-  [Fluxor Software](https://getpipewright.dev/).
+- **OneDoorAI** is [Apache-2.0](https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/LICENSE).
 - **LiteLLM** is MIT, except its `enterprise` folder, whose licence does not allow production use or distribution
   without an agreement with BerriAI. OneDoorAI does not use it, so
   [the gateway image](https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/gateways/litellm/gateway/Dockerfile) leaves it
