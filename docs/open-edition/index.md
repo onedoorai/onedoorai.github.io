@@ -75,7 +75,7 @@ List prices; check them with your providers.
 
 | Item | Cost |
 |---|---|
-| The machine | one machine; for example a cloud VM with 4 vCPU and 16 GB is about $0.15 an hour at a public cloud's list price; on your own hardware, its running cost |
+| The machine | one machine; for example a cloud VM with 4 vCPU and 16 GB is about US$0.15 an hour at a public cloud's list price; on your own hardware, its running cost |
 | Gemini API | the Gemini API's per-token price for your models |
 | Ollama | the machine only |
 | SeaweedFS | the machine's disk |

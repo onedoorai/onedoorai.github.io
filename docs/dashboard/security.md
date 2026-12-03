@@ -65,7 +65,7 @@ quoted.
 
 Always on (`dashboard.min_instances: 1`, since 1.1.5, off by default): one instance runs all the time, so no first
 request waits for one to start (its CPU is still given only while it answers, so its first page still reads the
-evidence: see [the first request](running.md#the-first-request-to-a-fresh-instance)). *Estimate:* about $50 a month
+evidence: see [the first request](running.md#the-first-request-to-a-fresh-instance)). *Estimate:* about US$50 a month
 for 1 vCPU and 512 MiB in a Tier 1 region with instance-based rates; the dashboard's default 2 GiB costs more. Check
 Cloud Run's current prices for your region.
 

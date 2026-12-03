@@ -62,7 +62,7 @@ Read the section for your machine, then follow [the common steps](#the-common-st
 - **Keep it private where you can**: for example, no public IP, with people reaching it through a bastion host or a VPN,
   and apps on the same private network.
 - **Encrypt the disk.** `open/.env`, `open/secrets/` and `open/keys/` hold every secret ([security](running.md#security)).
-- A machine with 4 vCPU and 16 GB is about $0.15 an hour at a public cloud's list price; check your provider's prices.
+- A machine with 4 vCPU and 16 GB is about US$0.15 an hour at a public cloud's list price; check your provider's prices.
 
 ### On-premises or bare metal
 

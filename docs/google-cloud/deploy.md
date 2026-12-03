@@ -9,6 +9,11 @@ You need a gateway project, one project per team, and an owner of all of them fo
 from a copy of the repository; for an organisation, the same workflow runs from an
 [onboarding repository](onboarding.md) at a pinned release.
 
+!!! warning "The defaults build a trial"
+    One database in one zone, Redis without a replica, a private certificate authority whose key is in the Terraform
+    state, no alerts. Set the production sizes and your own certificates before real traffic:
+    [choose](index.md#choose).
+
 ## 1. The bootstrap
 
 Once: the APIs, the state bucket, the image repository, and a keyless identity for GitHub Actions.

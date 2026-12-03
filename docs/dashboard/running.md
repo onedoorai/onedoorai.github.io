@@ -107,7 +107,7 @@ Since 1.1.5 the dashboard reads 64 documents at once (`DASHBOARD_READERS`) and s
 **`dashboard.min_instances`** (since 1.1.5, default 0) keeps instances running.
 
 - **What it does**: it saves the instance's start, so nobody waits for one to start. It costs an instance that runs
-  all the time: about $50 a month for 1 vCPU and 512 MiB in a Tier 1 region with instance-based rates, more with the
+  all the time: about US$50 a month for 1 vCPU and 512 MiB in a Tier 1 region with instance-based rates, more with the
   dashboard's default 2 GiB. Check Cloud Run's current prices for your region.
 - **What it does not do**: Cloud Run gives an instance CPU only while it answers a request (`cpu_idle`), so the read
   started at start-up mostly waits for the first request, and a kept instance's first page still does the reading.

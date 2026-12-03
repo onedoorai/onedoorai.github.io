@@ -79,12 +79,14 @@ OneDoorAI is not affiliated with BerriAI, Google or the UK AI Security Institute
     A model catalogue and one file per team. A plan that breaks a rule stops and lists every reason, before anything is
     deployed. [Rules as files](concepts/rules-as-files.md)
 
--   **Every word checked, or no call**
+-   **Every message checked, or no call**
 
     ---
 
     Every message and every answer, streamed or whole, goes past a guardrail. When it cannot check all of it, the call is
-    refused. [Guardrails](concepts/guardrails.md)
+    refused. On Google Cloud that is Model Armor. On the open edition the rule check and Presidio always run; the
+    prompt-injection classifier runs only when you choose it (off by default on machines without a GPU).
+    [Guardrails](concepts/guardrails.md)
 
 -   **Cost by team, without the words**
 
@@ -176,4 +178,16 @@ You can try the door on your own machine first, with no cloud account and no cos
 - Source code: [github.com/fluxorsoft/onedoorai](https://github.com/fluxorsoft/onedoorai) (Apache-2.0)
 - Python package: [onedoorai on PyPI](https://pypi.org/project/onedoorai/)
 - Releases: [what each release changed](releases.md)
-- Help to plan, build or run it: [Fluxor Software](https://getpipewright.dev/), the makers of OneDoorAI
+
+## Help from Fluxor Software
+
+OneDoorAI is made by Fluxor Software. Fluxor Software also makes Pipewright, governed MLOps on Google Cloud
+([getpipewright.dev](https://getpipewright.dev/)).
+
+| Package | What you get |
+|---|---|
+| **Set-up in a week** | OneDoorAI running in your Google Cloud projects or on your own machine, your first teams and models, and your settings repository handed over to your team |
+| **Production rollout** | production sizes, your certificates and identity provider, alerts, the eval gate on your own suites, and the runbooks your team will use |
+| **Support** | help when something breaks, each release's upgrade planned with you, and a review of your settings |
+
+Prices on request: [contact Fluxor Software](https://getpipewright.dev/contact.html).

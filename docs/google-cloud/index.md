@@ -72,6 +72,12 @@ Cloud Run.
 
 ## Choose
 
+!!! warning "The defaults are trial settings, not production settings"
+    Left as they are, the settings build a trial: one database in one zone with no copy, Redis without a replica,
+    a private certificate authority whose key is kept in the Terraform state, and the drift check and alerts off.
+    Before real traffic, set the production column below, use your own certificates, and turn on `alert_email` and
+    `drift_check`.
+
 | Setting | Trial (the default) | Production |
 |---|---|---|
 | `size.db_tier`, `db_connections` | `db-g1-small`, 50 | `db-custom-2-7680`, 400 |
@@ -93,19 +99,20 @@ and agents are built without LiteLLM's paid parts.
 
 ## What it costs
 
-List prices in GBP, November 2026, London and Belgium, 730 hours, before tokens:
+List prices in pounds sterling (£), November 2026, London and Belgium, 730 hours, before tokens:
 
 | | Trial | Production |
 |---|---|---|
-| Two gateways (1 vCPU, 4 GiB, always on) | 113 | 113 |
-| Cloud SQL | 25 | 184 |
-| Redis, two regions (1 GB; with replicas in production) | 57 | 97 |
-| Load balancer, two regions | 58 | 58 |
-| Private endpoints, admin service, logs, secrets, DNS (estimate) | 25 | 30 |
-| **A month** | **about 280** | **about 480** |
+| Two gateways (1 vCPU, 4 GiB, always on) | £113 | £113 |
+| Cloud SQL | £25 | £184 |
+| Redis, two regions (1 GB; with replicas in production) | £57 | £97 |
+| Load balancer, two regions | £58 | £58 |
+| Private endpoints, admin service, logs, secrets, DNS (estimate) | £25 | £30 |
+| **A month** | **about £280** | **about £480** |
 
 Tokens are usually the larger part: 100,000 calls of 1,000 tokens in and 300 out on Gemini 3.5 Flash in `eu` are about
-350. Model Armor's first 2 million tokens a month are free, then about 0.08 per million.
+£350. Model Armor's first 2 million tokens a month are free, then about £0.08 per million. Usage records, budgets
+and catalogue prices are in US dollars, as the providers bill.
 
 ## In this section
 

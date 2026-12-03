@@ -9,7 +9,7 @@ repo_name: fluxorsoft/onedoorai
 edit_uri: ""
 copyright: >-
   OneDoorAI is open source (<a href="https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/LICENSE">Apache-2.0</a>).
-  Made by <a href="https://getpipewright.dev/">Fluxor Software</a>.
+  Made by <a href="https://getpipewright.dev/">Fluxor Software</a>, which also makes Pipewright, governed MLOps on Google Cloud.
   <a href="https://getpipewright.dev/contact.html">Contact</a>.
 
 theme:
