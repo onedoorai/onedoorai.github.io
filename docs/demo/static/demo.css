@@ -1,6 +1,18 @@
-/* The demo's banner (the dashboard's own styles are unchanged). */
+/* The demo's banner, and the help page's layout on wide screens (the dashboard's own styles are unchanged). */
 .demo-banner { background: #FEF3C7; color: #422006; border-bottom: 1px solid #F2A93B; padding: 8px 16px;
                font-size: 14px; line-height: 1.5; text-align: center; }
 .demo-banner a { color: #7C2D12; font-weight: 600; }
 @media (prefers-color-scheme: dark) { .demo-banner { background: #422006; color: #FEF3C7; border-bottom-color: #B45309; }
                                       .demo-banner a { color: #FFD58A; } }
+/* Help page on wide screens (demo only, until the dashboard itself changes): the text keeps its reading width and the
+   contents list moves to a panel on the right that stays in view while you scroll. */
+@media (min-width: 1300px) {
+  .help-page { max-width: none; display: grid; grid-template-columns: minmax(0, 120ch) minmax(280px, 400px);
+               column-gap: 64px; align-items: start; }
+  .help-page > * { grid-column: 1; }
+  .help-page > .toc { grid-column: 2; grid-row: 1 / span 20; position: sticky; top: 16px; margin-top: 12px;
+                      border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px 12px; }
+  .help-page > .toc::before { content: "On this page"; display: block; font-weight: 600; margin-bottom: 4px; }
+  .help-page > .toc ol { columns: auto; }
+  .help-page > .toc li { margin: 6px 0; }
+}
