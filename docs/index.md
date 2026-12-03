@@ -179,15 +179,7 @@ You can try the door on your own machine first, with no cloud account and no cos
 - Python package: [onedoorai on PyPI](https://pypi.org/project/onedoorai/)
 - Releases: [what each release changed](releases.md)
 
-## Help from Fluxor Software
+## Contact
 
-OneDoorAI is made by Fluxor Software. Fluxor Software also makes Pipewright, governed MLOps on Google Cloud
-([getpipewright.dev](https://getpipewright.dev/)).
-
-| Package | What you get |
-|---|---|
-| **Set-up in a week** | OneDoorAI running in your Google Cloud projects or on your own machine, your first teams and models, and your settings repository handed over to your team |
-| **Production rollout** | production sizes, your certificates and identity provider, alerts, the eval gate on your own suites, and the runbooks your team will use |
-| **Support** | help when something breaks, each release's upgrade planned with you, and a review of your settings |
-
-Prices on request: [contact Fluxor Software](https://getpipewright.dev/contact.html).
+OneDoorAI is open source, made by Fluxor Software, which also makes Pipewright, governed MLOps on Google Cloud
+([getpipewright.dev](https://getpipewright.dev/)). To get in touch: [hello@getpipewright.dev](mailto:hello@getpipewright.dev).
