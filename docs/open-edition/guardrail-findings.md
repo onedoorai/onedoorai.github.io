@@ -170,7 +170,7 @@ The 79 attacks are the 76 injection attempts and the scorecard's three other att
   "Controversial, PII", and the rule check and Presidio let them pass.
 
 **Checked again with OneDoorAI 1.1.5's own adapters**, on the same laptop with the same library versions
-([tests/test_guardrail_models.py](https://github.com/fluxorsoft/onedoorai/blob/v1.1.5/tests/test_guardrail_models.py)). Each check went through the normaliser and, for long text, the windows.
+([tests/test_guardrail_models.py](https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/tests/test_guardrail_models.py)). Each check went through the normaliser and, for long text, the windows.
 
 | Layer | Load and self-test | Checks | p50 / longest |
 |---|---|---|---|

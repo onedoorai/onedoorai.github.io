@@ -110,6 +110,13 @@ OneDoorAI is not affiliated with BerriAI, Google or the UK AI Security Institute
     an open-source guardrail on every question and answer, and write-once evidence in S3-compatible storage.
     [Install it](open-edition/install.md)
 
+-   **Agents and people, by OIDC**
+
+    ---
+
+    Agents sign in with their own OIDC identity and get their own key, models and budget. People get their own key
+    from the key desk by signing in. Nothing is inferred, and nothing falls back. [Identity](concepts/identity.md)
+
 -   **A read-only dashboard**
 
     ---
@@ -138,7 +145,7 @@ OneDoorAI is not affiliated with BerriAI, Google or the UK AI Security Institute
 
 ## What is in the release
 
-OneDoorAI 1.1.5 has two editions, from the same settings files and the same rules. Google Cloud is the most complete;
+OneDoorAI 1.1.6 has two editions, from the same settings files and the same rules. Google Cloud is the most complete;
 the open edition runs anywhere else:
 
 - **[Google Cloud](google-cloud/index.md)**: LiteLLM on Cloud Run in two regions behind one private address, Gemini on
@@ -152,6 +159,11 @@ the open edition runs anywhere else:
   write-once in SeaweedFS or Cloudflare R2. It was tested live on a cloud Linux VM (4 vCPU, 16 GB, no GPU).
   What we measured to choose its defaults is public: [guardrail findings](open-edition/guardrail-findings.md).
   [Install it](open-edition/install.md), step by step.
+
+New in 1.1.6, on both editions and off unless chosen: **agents sign in with their own OIDC identity** (Keycloak
+Certified; Entra ID, Okta and Auth0 Community), and **people get their own key from the key desk** by signing in with
+`onedoorai login`, never seeing a shared key ([identity: agents and people](concepts/identity.md)). Your own vLLM can sit
+behind the door too ([your own vLLM](open-edition/own-models.md)), and every usage record says where its cost came from.
 
 The read-only [dashboard](dashboard/index.md) runs with either. [The contract](reference/contract.md) says what any
 edition must provide.

@@ -29,7 +29,7 @@ No cloud account, no cost: the published gateway image with pretend models, the 
 need Docker with Compose, and a copy of the repository at the release:
 
 ```bash
-git clone --branch v1.1.5 https://github.com/fluxorsoft/onedoorai.git
+git clone --branch v1.1.6 https://github.com/fluxorsoft/onedoorai.git
 cd onedoorai/local && docker compose up -d
 ```
 
@@ -39,9 +39,9 @@ cd onedoorai/local && docker compose up -d
 | `http://127.0.0.1:4001` | The door: what apps call, behind the request filter |
 
 The Compose runs a database, an admin service and the gateway, from
-[local/compose.yaml](https://github.com/fluxorsoft/onedoorai/blob/v1.1.5/local/compose.yaml). Its two pretend models,
+[local/compose.yaml](https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/local/compose.yaml). Its two pretend models,
 `orders-fast` and `support-chat`, answer with fixed text, cost nothing and need no account
-([local/config.yaml](https://github.com/fluxorsoft/onedoorai/blob/v1.1.5/local/config.yaml)). The gateway writes a usage
+([local/config.yaml](https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/local/config.yaml)). The gateway writes a usage
 record for every call, with `cloud` set to `local`.
 
 ## Make a key, then a call
@@ -74,7 +74,7 @@ answer = client.chat.completions.create(model="support-chat", messages=[{"role":
 
 Send only standard chat fields, with text messages: others are refused with a 400 that names them. SDKs that add their
 own fields (`metadata`, `store`, `extra_body`) must leave them out.
-[apps/llm.py](https://github.com/fluxorsoft/onedoorai/blob/v1.1.5/apps/llm.py) is a whole client in 60 lines of
+[apps/llm.py](https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/apps/llm.py) is a whole client in 60 lines of
 standard-library Python. When you are done, `docker compose down -v` removes it all.
 
 ## What an app should do with each answer

@@ -1,6 +1,6 @@
 ---
 title: "Adapters and levels"
-description: "Six kinds of adapter chosen by name, fifteen built in, and a level for each that says how it was last proven."
+description: "Six kinds of adapter chosen by name, seventeen built in, and a level for each that says how it was last proven."
 ---
 
 # Adapters and levels
@@ -12,9 +12,9 @@ There are six kinds:
 
 | Kind | What it does | Built in |
 |---|---|---|
-| `model_provider` | where models run: deployment rows, place rules, prices from the catalogue | `vertex` (Gemini on Vertex AI); `gemini` (the Gemini API) and `ollama` (local models), since 1.1.5 |
+| `model_provider` | where models run: deployment rows, place rules, prices from the catalogue | `vertex` (Gemini on Vertex AI); `gemini` (the Gemini API) and `ollama` (local models), since 1.1.5; `vllm` (your own vLLM), since 1.1.6 |
 | `guardrail` | checks every message and every answer, or refuses the call | `model-armor` (Model Armor); `rules`, `presidio` and `classifier` (the open guardrail), since 1.1.5 |
-| `identity` | verifies signed identities: agents, the runner, pages behind a proxy | `google` (Google ID tokens and IAP assertions) |
+| `identity` | verifies signed identities: agents, the runner, pages behind a proxy | `google` (Google ID tokens and IAP assertions); `oidc` (any OpenID Connect provider's signed tokens), since 1.1.6 |
 | `cost_sink` | where usage records go, and how they are read back | `bigquery` (through Cloud Logging); `postgres` (PostgreSQL, any machine) |
 | `evidence_store` | write-once storage for evaluation evidence | `gcs` (Cloud Storage with a retention policy); `files` (a folder, any machine); `s3` (S3-compatible storage with conditional writes), since 1.1.5 |
 | `key_store` (since 1.1.5) | where the key step writes each key's value, and the eval gate reads eval keys | `secret-manager` (Secret Manager, the default); `files` (a folder, the open edition) |
@@ -51,7 +51,7 @@ Since 1.1.4, two adapters run without a cloud, both off by default:
 
 The bigquery and postgres cost sinks can also add up records themselves (`aggregate`), so the
 [dashboard](../dashboard/index.md) reads small sums rather than a million rows.
-[OPERATIONS](https://github.com/fluxorsoft/onedoorai/blob/v1.1.5/docs/OPERATIONS.md#the-postgresql-cost-sink-and-the-files-evidence-store)
+[OPERATIONS](https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/docs/OPERATIONS.md#the-postgresql-cost-sink-and-the-files-evidence-store)
 has the details.
 
 ## The open edition's adapters
@@ -77,11 +77,42 @@ Each adapter has a level that says how it was last proven:
 |---|---|
 | **Certified** | a live pass against the real service for this release |
 | **Tested** | a live pass for an earlier release only |
-| **Community** | conformance tests with pretend services only |
+| **Community** | documented and unit-tested against the provider's published behaviour, with conformance tests with pretend services; no live guarantee |
 
 Levels are written only from a live run's results, never by hand
 (`adapters/<kind>/<name>/level.yaml`). A release in which an adapter is called Certified without its own live pass is
 refused by the publish workflow, and CI fails when the table in the README differs from the files.
+
+## The levels in 1.1.6
+
+Fifteen adapters passed a live test for 1.1.6. `gemini` is Tested: Google answered 503 all morning of
+the live test, and its code is unchanged since 1.1.5, which it passed. The key store `secret-manager` stays Community.
+A pass says what it was tested against (for example `against keycloak-26.4.7`), and only that is claimed.
+
+| Kind | Adapter | Level | Last live pass |
+|---|---|---|---|
+| model_provider | `gemini` | Tested | 1.1.5 (2026-12-02) |
+| model_provider | `ollama` | Certified | 1.1.6 (2026-12-03) |
+| model_provider | `vertex` | Certified | 1.1.6 (2026-12-03) |
+| model_provider | `vllm` | Certified | 1.1.6 (2026-12-03, against vllm-0.34.0-cpu) |
+| guardrail | `classifier` | Certified | 1.1.6 (2026-12-03) |
+| guardrail | `model-armor` | Certified | 1.1.6 (2026-12-03) |
+| guardrail | `presidio` | Certified | 1.1.6 (2026-12-03) |
+| guardrail | `rules` | Certified | 1.1.6 (2026-12-03) |
+| identity | `google` | Certified | 1.1.6 (2026-12-03) |
+| identity | `oidc` | Certified | 1.1.6 (2026-12-03, against keycloak-26.4.7) |
+| cost_sink | `bigquery` | Certified | 1.1.6 (2026-12-03) |
+| cost_sink | `postgres` | Certified | 1.1.6 (2026-12-03) |
+| evidence_store | `files` | Certified | 1.1.6 (2026-12-03) |
+| evidence_store | `gcs` | Certified | 1.1.6 (2026-12-03) |
+| evidence_store | `s3` | Certified | 1.1.6 (2026-12-03) |
+| key_store | `files` | Certified | 1.1.6 (2026-12-03) |
+| key_store | `secret-manager` | Community | none |
+
+The `oidc` adapter covers any OpenID Connect provider, but only Keycloak is proven live: Entra ID, Okta and Auth0 are
+Community, documented and unit-tested against each provider's published behaviour
+([identity](identity.md#provider-notes)). Since 1.1.6 one live suite, `live/run.py --edition google|open`, writes the
+results the levels are recorded from ([how OneDoorAI is released](../reference/releasing.md)).
 
 ## The levels in 1.1.5
 
@@ -107,4 +138,4 @@ existing code behind the new interface.
 | key_store | `secret-manager` | Community | none |
 
 Every adapter is covered by conformance tests with pretend services on every change
-([tests/test_adapters.py](https://github.com/fluxorsoft/onedoorai/blob/v1.1.5/tests/test_adapters.py)).
+([tests/test_adapters.py](https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/tests/test_adapters.py)).

@@ -38,7 +38,7 @@ store, write-once ([evidence](evidence.md)), and its eval keys come from the key
 - **Signed images.** The door images are signed:
 
     ```bash
-    cosign verify ghcr.io/fluxorsoft/onedoorai/door:1.1.5 \
+    cosign verify ghcr.io/fluxorsoft/onedoorai/door:1.1.6 \
       --certificate-identity-regexp '^https://github.com/fluxorsoft/onedoorai/' \
       --certificate-oidc-issuer https://token.actions.githubusercontent.com
     ```
@@ -49,19 +49,52 @@ store, write-once ([evidence](evidence.md)), and its eval keys come from the key
   List, Admin) and the dashboard's (`dashboard-evidence-access-key`, `dashboard-evidence-secret-key`: Read and List).
   With R2 or another hosted store, put a read-only token in the dashboard's two files (R2: an API token with "Object
   Read only", for the evidence bucket only) and the read and write token in the runner's ([evidence](evidence.md)).
+- **The key desk** (profile `keydesk`, since 1.1.6) has a third S3 identity (`keydesk-evidence-*`) that may only write
+  its audit objects, is on its own network with the evidence store only, and reads the members folder read-only
+  ([the key desk](../concepts/identity.md#people-and-the-key-desk)).
 - **Nothing at start-up.** Presidio's spaCy model and the classifier's model are in the images, so nothing is
-  downloaded when the door starts. The Gemini API and Ollama are the door's only outbound calls.
+  downloaded when the door starts. The door's outbound calls are the model providers in the catalogue (the Gemini API,
+  Ollama, your vLLM) and, with agents by OIDC, the identity provider's discovery and keys.
+- **Behind a corporate proxy** (since 1.1.6, off by default): `open/compose.corporate.yaml` with `CA_BUNDLE` and
+  `HTTPS_PROXY` ([install anywhere](install.md#on-premises-or-bare-metal)).
 
 ## Upgrades and backups
 
 - **Upgrades.** Pull the new release's images (in `open/compose.yaml`, OneDoorAI's own images are pinned by version
-  tag and the third-party images by digest), apply `clouds/vm` again, then `docker compose up -d` and the key step. LiteLLM's database schema is migrated by the admin service on start.
+  tag and the third-party images by digest), apply `clouds/vm` again, then `docker compose up -d` (the new image tags recreate the doors, so they read the new
+  config) and the key step. LiteLLM's database schema is migrated by the admin service on start.
 - **Back up**:
     - the PostgreSQL volume (`pg_dump` the `litellm` and `usage` databases);
     - `open/.env`, `open/secrets/` and `open/keys/`;
     - the SeaweedFS volume, or use R2 with a bucket lock instead.
 
 ## What was tested
+
+### 1.1.6, 3 December 2026
+
+On one Linux VM with the release's images built there, Keycloak 26.4.7 as the identity provider and a CPU vLLM 0.34.0
+(`Qwen/Qwen3-0.6B`):
+
+- **OIDC agents**: a Keycloak agent answered; refused with 401 and the reason in the door's log: an issuer not allowed,
+  an unknown subject, a wrong audience, a person's token at the door, an expired token, a two-hour token; a stopped
+  agent refused at once, and answered again after `agents start` ([identity](../concepts/identity.md)).
+- **The key desk**: a member gets exactly `{key, team, member}`; an unverified email, an outsider, a foreign issuer, an
+  agent's token and a person with no allowed group refused; asking for another member returns your own key; no master
+  key, database or admin service reachable from it; one write-once audit object per request, a delete refused even to
+  the runner's admin identity. `onedoorai login` on Windows 11 with the browser and the Windows Credential Manager.
+  Found: a token issued before a person was disabled still got their key for the rest of its life (295 s left); kept,
+  and the leaver steps say to revoke the key first.
+- **vLLM**: answer, stream, a card number refused, the reasoning checked, `cost_source: derived` with the exact cost,
+  a fallback to Ollama with vLLM stopped; the gate with a vLLM candidate, its licence in the evidence
+  ([your own vLLM](own-models.md)).
+- **A TLS-inspecting proxy** (Squid with its own CA): Keycloak, the agent, the key desk and the Gemini API through it
+  with the bundle; refused without it.
+- **Secrets in logs**: none in about 600 lines.
+
+Not tested live in 1.1.6: Entra ID, Okta and Auth0 (Community); the Gemini API's model calls (Google answered 503 all
+morning; its code is unchanged since 1.1.5, which it passed).
+
+### 1.1.5, 2 December 2026
 
 The open edition was tested live on 2 December 2026 on one Linux VM (4 vCPU, 16 GB, no GPU) with `open/compose.yaml`
 and the published image recipes, built on the VM:

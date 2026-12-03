@@ -111,6 +111,9 @@ Tokens are usually the larger part: 100,000 calls of 1,000 tokens in and 300 out
 
 - [Deploy](deploy.md): the bootstrap, the deploy workflow, adding a team, who may do what.
 - [The onboarding repository](onboarding.md): an organisation's settings, apart from the code.
+- [OIDC agents and the key desk](oidc.md): agents by OIDC with no internet route, the key desk behind the internal
+  load balancer, your own vLLM at a private endpoint (since 1.1.6).
+- [Workflows: how they run](workflows.md): every onboarding workflow, keyless sign-in, and what each deploy action runs.
 - [Running it](operations.md): keys, upgrades, the admin UI, alerts, budget alerts, the eval gate, a database copy.
 - [Governance](governance.md), [the developers' door](developers.md), [agents and tools](agents.md),
   [cost reports](cost-reports.md).

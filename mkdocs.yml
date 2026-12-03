@@ -8,7 +8,7 @@ repo_url: https://github.com/fluxorsoft/onedoorai
 repo_name: fluxorsoft/onedoorai
 edit_uri: ""
 copyright: >-
-  OneDoorAI is open source (<a href="https://github.com/fluxorsoft/onedoorai/blob/v1.1.5/LICENSE">Apache-2.0</a>).
+  OneDoorAI is open source (<a href="https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/LICENSE">Apache-2.0</a>).
   Made by <a href="https://getpipewright.dev/">Fluxor Software</a>.
   <a href="https://getpipewright.dev/contact.html">Contact</a>.
 
@@ -97,6 +97,7 @@ nav:
       - Usage records: concepts/usage-records.md
       - Governed evaluation: concepts/governed-evaluation.md
       - Adapters and levels: concepts/adapters.md
+      - "Identity: agents and people": concepts/identity.md
   - Google Cloud edition:
       - google-cloud/index.md
       - Deploy: google-cloud/deploy.md
@@ -105,6 +106,8 @@ nav:
       - Governance: google-cloud/governance.md
       - The developers' door: google-cloud/developers.md
       - Agents and tools: google-cloud/agents.md
+      - OIDC agents and the key desk: google-cloud/oidc.md
+      - "Workflows: how they run": google-cloud/workflows.md
       - Cost reports: google-cloud/cost-reports.md
       - Security and testing: google-cloud/security.md
   - Open edition:
@@ -113,6 +116,7 @@ nav:
       - Get started: open-edition/getting-started.md
       - Settings: open-edition/settings.md
       - Models: open-edition/models.md
+      - Your own vLLM: open-edition/own-models.md
       - The open guardrail: open-edition/guardrail.md
       - Guardrail findings: open-edition/guardrail-findings.md
       - The key store: open-edition/key-store.md
@@ -138,4 +142,5 @@ nav:
       - Settings: reference/settings.md
       - Python package and images: reference/package.md
       - Licences: reference/licences.md
+      - How OneDoorAI is released: reference/releasing.md
   - Releases: releases.md

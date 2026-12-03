@@ -15,7 +15,7 @@ adapters:
 
 | Adapter | For | Where a value is | Level |
 |---|---|---|---|
-| `files` | the open edition | `<KEY_STORE_DIR>/<project>/<secret>/<version>`; a team on the VM's project is its own name unless set | Certified 1.1.5 |
+| `files` | the open edition | `<KEY_STORE_DIR>/<project>/<secret>/<version>`; a team on the VM's project is its own name unless set | Certified 1.1.6 |
 | `secret-manager` (default) | the Google Cloud edition | Secret Manager in the team's own project: `llm-gateway-key`, `llm-key-<handle>`, `llm-eval-key-<role>` | Community |
 
 `secret-manager` is the code the key step has always used, now behind the key store interface, so a Google Cloud
@@ -67,3 +67,10 @@ Outside Compose: `onedoorai keys --key-store files` (or `KEY_STORE=files`, with 
 
 An app reads its team's key from `<KEY_STORE_DIR>/<team>/llm-gateway-key/<newest>`. Give it a copy through your own
 secret delivery, never the whole folder.
+
+## The key desk (since 1.1.6)
+
+People can get their own key by signing in, with no access to the key store: the key desk, profile `keydesk` on
+`127.0.0.1:4004`. The key step writes each key-desk member's key to `keys/members/<team>.<handle>/`, the only folder the
+key desk sees (read-only). How it works, how to turn it on, and the leaver steps:
+[identity: the key desk](../concepts/identity.md#people-and-the-key-desk).

@@ -17,8 +17,8 @@ The [open edition](../open-edition/settings.md) reads the same catalogue and tea
 its own switches are environment settings in `open/.env`.
 
 Every rule is checked by the plan on every pull request. The rules themselves are in
-[core/settings](https://github.com/fluxorsoft/onedoorai/tree/v1.1.5/core/settings), and the
-[example settings](https://github.com/fluxorsoft/onedoorai/tree/v1.1.5/settings/example) are a working starting point.
+[core/settings](https://github.com/fluxorsoft/onedoorai/tree/v1.1.6/core/settings), and the
+[example settings](https://github.com/fluxorsoft/onedoorai/tree/v1.1.6/settings/example) are a working starting point.
 
 ## The catalogue
 
@@ -38,6 +38,9 @@ Every rule is checked by the plan on every pull request. The rules themselves ar
 | `provider_tools` | provider tools a team may ask for, each with a reason, a residency note and a price | [agents and tools](../google-cloud/agents.md#the-providers-own-tools) |
 | `evals` (schema 3) | the eval team, its judge, named suites, `changed` and `stale_days` | [governed evaluation](../evaluation/gate.md) |
 | `adapters` (schema 3) | the adapter of each kind, by name: `model_provider`, `guardrail`, `identity`, `cost_sink`, `evidence_store`, and `key_store` (since 1.1.5) | [adapters and levels](../concepts/adapters.md) |
+| `identity_issuers` | (since 1.1.6) the OIDC issuers agents and people may sign in with: `name`, `issuer`, `door_audience`, `keydesk_audience`, and optionally `jwks_uri`, `algorithms`, `leeway`, `kind`, `single_tenant`, `allowed_groups` | [identity](../concepts/identity.md#agents-with-an-oidc-identity) |
+| `key_desk` | (since 1.1.6) `key_days`: how long a key-desk member's key lasts, 1 to 30 days, 7 when left out | [the key desk](../concepts/identity.md#people-and-the-key-desk) |
+| `models.<model>` with `provider: vllm` | (since 1.1.6) `endpoint`, `served_name`, `licence` (required), `key_env`, `price` (configured or derived) | [your own vLLM](../open-edition/own-models.md#the-catalogue) |
 
 ## A team file
 
@@ -56,19 +59,22 @@ Every rule is checked by the plan on every pull request. The rules themselves ar
 | `safety`, `capture` | the team's guardrail rule set, and keeping its words | [governance](../google-cloud/governance.md) |
 | `members`, `member_monthly_usd`, `developer_tools`, `tool_models` | people on the developers' door, their budgets, their tools and the names those ask for | [the developers' door](../google-cloud/developers.md#3-a-team-file-lists-its-people-and-tools) |
 | `agents` | agents with their own identity, budget, limits, task cap, tools and stop switch | [agents and tools](../google-cloud/agents.md#an-agent-in-a-team-file) |
+| `agents[].identity: {issuer, subject}`, `agents[].models` | (since 1.1.6) an agent by OIDC, named by issuer and subject, with the models it may use (required); `stopped: true` keeps it stopped | [identity](../concepts/identity.md#agents-with-an-oidc-identity) |
+| `members[].identity: {issuer, subject}`, `keydesk` | (since 1.1.6) how the key desk matches a person, and whether a member (or, on the team, every member) is on the key desk | [the key desk](../concepts/identity.md#people-and-the-key-desk) |
 | `tool_servers`, `provider_tools` | the tool servers and provider tools the team may use | [agents and tools](../google-cloud/agents.md) |
 | `eval_keys` (schema 3, the eval team) | candidate, retest, judge and red-team keys | [settings versions](contract.md#8-settings-versions) |
 
 ## The platform's settings
 
 The Google Cloud edition's switches are the variables of
-[clouds/gcp/platform/variables.tf](https://github.com/fluxorsoft/onedoorai/blob/v1.1.5/clouds/gcp/platform/variables.tf),
+[clouds/gcp/platform/variables.tf](https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/clouds/gcp/platform/variables.tf),
 each off unless set. The main ones:
 
 | Switch | What it does | Read |
 |---|---|---|
 | `domain`, `regions`, `primary_region`, `certificate_ids` | the one private name, the gateway regions, and its certificates | [choose](../google-cloud/index.md#choose) |
 | `size`, `deletion_protection` | trial or production sizes | [choose](../google-cloud/index.md#choose) |
+| `size.db_max_connections`, `size.db_pool_per_instance` | (since 1.1.6, unset by default) Cloud SQL's connection limit and each instance's pool; a change restarts Cloud SQL | [the database's connections](../google-cloud/operations.md#the-databases-connections) |
 | `alert_email`, `drift_check` | who the alerts tell, and the daily check for changes made by hand | [running it](../google-cloud/operations.md#alerts) |
 | `admin_members`, `admin_public_ingress` | who may reach the admin service, and from where | [running it](../google-cloud/operations.md#the-admin-ui) |
 | `budget_alerts`, `price_check`, `spend_log_days` | budget alerts, the weekly price check against the bill, and old spend records | [running it](../google-cloud/operations.md) |
@@ -78,6 +84,9 @@ each off unless set. The main ones:
 | `audit_record`, `vpc_sc`, `cmek_keys` | the daily admin record, a data perimeter, your own encryption keys | [governance](../google-cloud/governance.md) |
 | `eval_gate` | the eval gate as a mode of the runner job, and the write-once evidence bucket | [running it](../google-cloud/operations.md#the-eval-gate-eval_gate) |
 | `dashboard` | the read-only dashboard behind IAP: `members`, `domain`, `memory`, `maximum`, `max_bytes`, `days` (since 1.1.4); `min_instances` (since 1.1.5) | [the dashboard](../dashboard/running.md#on-google-cloud) |
+| `agent_issuers` | (since 1.1.6) the catalogue issuers whose agents the gateway accepts; their keys are published hourly by the `<name>-jwks` job | [OIDC agents and the key desk](../google-cloud/oidc.md#agents-by-oidc-without-an-internet-route) |
+| `key_desk` | (since 1.1.6) where the key desk runs: `domain` (default `keydesk.<domain>`), `min_instances`, `maximum`; it is on only when the settings put a member on it | [OIDC agents and the key desk](../google-cloud/oidc.md#the-key-desk-behind-the-internal-load-balancer) |
+| `own_model_endpoints`, `private_dns_suffixes` | (since 1.1.6) your vLLM servers the gateways may call, at private addresses only | [your own vLLM](../open-edition/own-models.md#on-google-cloud) |
 
 Two gateway environment settings are not Terraform switches: `MODEL_INFO_ON=1` (model facts for evaluators) and
 `TASK_IN_SPEND_LOGS=1` (the task id in LiteLLM's spend logs). Both are off by default

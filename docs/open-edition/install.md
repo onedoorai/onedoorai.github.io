@@ -8,10 +8,11 @@ description: "Run OneDoorAI outside Google Cloud, step by step: what you need, t
 The open edition runs on any Linux machine with Docker: a VM in any cloud, an on-premises or bare-metal server, a
 workstation, or a machine with an NVIDIA GPU. The steps are the same everywhere; only a few things around them differ.
 This page gives what you need, the differences for each kind of machine, then the common steps, exactly as release
-1.1.5 does them.
+1.1.6 does them.
 
 !!! note "What was tested"
-    The 1.1.5 release test ran the open edition live on one cloud Linux VM (4 vCPU, 16 GB, no GPU), with the standard
+    The 1.1.6 release test ran the open edition live again on one Linux VM, with Keycloak, a CPU vLLM and a
+    TLS-inspecting proxy ([what was tested](running.md#what-was-tested)). The 1.1.5 release test ran the open edition live on one cloud Linux VM (4 vCPU, 16 GB, no GPU), with the standard
     door and the classifier door ([what was tested](running.md#what-was-tested)). Your own servers and a workstation
     are the same kind of machine to OneDoorAI: Linux with Docker. The `door-gpu` image is built and published, but has
     not been tested live on a GPU ([the GPU profile](gpu.md)).
@@ -66,16 +67,36 @@ Read the section for your machine, then follow [the common steps](#the-common-st
 ### On-premises or bare metal
 
 - The machine is Linux with Docker, as above: the same steps, the same ports, the same TLS proxy in front.
-- **Outbound access.** The door's only outbound calls are the Gemini API and Ollama; Presidio's and the classifier's
+- **Outbound access.** The door's outbound calls are the model providers in the catalogue (the Gemini API, Ollama, your
+  vLLM) and, with agents by OIDC, the identity provider's discovery and keys; Presidio's and the classifier's
   models are in the images, so nothing is downloaded when the door starts. Pulling the images (GHCR, Docker Hub,
   quay.io) and Ollama's models does need access.
-- **Behind an HTTP(S) proxy**: give Docker's daemon your proxy settings so it can pull the images (Docker's own
-  documentation shows how). The 1.1.5 Compose file sets no proxy for its containers, and the release was not tested
-  behind one: if the door must reach the Gemini API through a proxy, add `HTTPS_PROXY` and `NO_PROXY` to its
-  environment yourself, with every Compose service name (`postgres`, `seaweedfs`, `ollama`, `door-admin`, `door`) in
-  `NO_PROXY`, and check it with [a test call](#7-first-checks). With Ollama only, the door needs no outbound access.
+- **Behind an HTTP(S) proxy, or TLS inspection**: give Docker's daemon your proxy settings so it can pull the images
+  (Docker's own documentation shows how). Since 1.1.6 the containers can use a proxy and a corporate CA bundle too,
+  off by default: name the overlay `open/compose.corporate.yaml` in `open/.env`:
+
+    ```sh
+    COMPOSE_FILE=compose.yaml:compose.corporate.yaml
+    CA_BUNDLE=/etc/onedoorai/ca-bundle.pem
+    HTTPS_PROXY=http://proxy.corp.example.com:3128
+    HTTP_PROXY=http://proxy.corp.example.com:3128
+    # NO_PROXY=localhost,127.0.0.1,postgres,seaweedfs,door,...   the default lists the stack's own services
+    ```
+
+    - **The bundle replaces the default roots.** Put your corporate CA and the public roots in one PEM file:
+      `cat /etc/ssl/certs/ca-certificates.crt corp-ca.pem | sudo tee /etc/onedoorai/ca-bundle.pem`. Every container
+      that calls out (the doors, the admin service, the runner, the key desk, the dashboard and its sign-in) gets it
+      read-only as `SSL_CERT_FILE` and `REQUESTS_CA_BUNDLE`.
+    - **The proxy** carries the model providers' calls (Gemini), the identity provider's discovery and keys, and S3 (R2
+      or another hosted store). Add a vLLM server or an identity provider inside your network to `NO_PROXY`.
+    - Without `CA_BUNDLE` set, Compose stops with a message naming it: the overlay never runs with an empty bundle.
+    - Tested live in 1.1.6 with a TLS-inspecting proxy (Squid with its own CA): Keycloak, an agent, the key desk and
+      the Gemini API through it with the bundle; refused without it.
+
+    With Ollama only, the door needs no outbound access.
+
 - **Without internet access**: the release has no offline installer. The images and Ollama's models must be reachable,
-  or mirrored where the machine can reach them. OneDoorAI's images are pinned by version tag (`1.1.5`) and the
+  or mirrored where the machine can reach them. OneDoorAI's images are pinned by version tag (`1.1.6`) and the
   third-party images by digest, so a mirror must serve the same tags and digests, and pointing the Compose file at a
   mirror is a change you own.
 
@@ -110,7 +131,7 @@ machine.
 
 ```bash
 sudo mkdir -p /opt/onedoorai && sudo chown "$USER" /opt/onedoorai          # if /opt is not yours to write
-git clone --branch v1.1.5 https://github.com/fluxorsoft/onedoorai /opt/onedoorai && cd /opt/onedoorai/open
+git clone --branch v1.1.6 https://github.com/fluxorsoft/onedoorai /opt/onedoorai && cd /opt/onedoorai/open
 ```
 
 ### 2. Run `setup.sh`
@@ -268,15 +289,21 @@ If your clone is not in `/opt/onedoorai`, set `WorkingDirectory` in `onedoorai-j
 first. The jobs' lines go to the journal (`journalctl -u onedoorai-jobs`): alert on `"level": "100"` and on a failed
 unit. The eval gate and the retirement re-test run when the settings change ([running it](running.md#the-jobs)).
 
-After a settings change: `terraform -chdir=clouds/vm apply`, then `docker compose up -d` (the door reads its new
-config), then the key step.
+After a settings change: `terraform -chdir=clouds/vm apply`, then restart the doors so they read the new config, then
+the key step. `docker compose up -d` alone does not restart them: the config is a mounted file, and Compose only
+recreates a container whose own settings changed (1.1.5's pages said `docker compose up -d` here; fixed in 1.1.6):
+
+```bash
+docker compose restart door-admin door        # and door-classifier, door-gpu or door-developer, whichever you run
+docker compose restart keydesk                # if you run the key desk: it reads its members at start
+```
 
 ### 12. Upgrades and backups
 
 - **Upgrades.** Pull the new release's images: in `open/compose.yaml`, OneDoorAI's own images are pinned by version
   tag and the third-party images by digest, so a new release's Compose file names its images. Apply `clouds/vm`
-  again, then `docker compose up -d` and the key step. LiteLLM's database schema is migrated by the admin service on
-  start.
+  again, then `docker compose up -d` (the new image tags recreate the doors, so they read the new config) and the key
+  step. LiteLLM's database schema is migrated by the admin service on start.
 - **Back up**:
     - the PostgreSQL volume (`pg_dump` the `litellm` and `usage` databases);
     - `open/.env`, `open/secrets/` and `open/keys/` (a lost key store means new keys for every team);

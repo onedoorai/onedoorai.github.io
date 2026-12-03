@@ -30,7 +30,7 @@ every step with its checks, see [install anywhere](install.md).
 ## Set it up
 
 ```bash
-git clone --branch v1.1.5 https://github.com/fluxorsoft/onedoorai /opt/onedoorai && cd /opt/onedoorai/open
+git clone --branch v1.1.6 https://github.com/fluxorsoft/onedoorai /opt/onedoorai && cd /opt/onedoorai/open
 sudo ./setup.sh                                   # .env, secrets/ and keys/ with random values, never printed
 # the Gemini API key into the key store: see "The key store", the platform's own keys
 # in .env: ONEDOORAI_REPO=/opt/settings-repo and ONEDOORAI_SETTINGS=settings (your settings repository and its folder)
@@ -87,8 +87,14 @@ docker compose run --rm runner keys --teams /srv/generated/runner/teams.json --w
 - Keys are made, kept, rotated and deleted as the settings say. Their values are written only to the files key store
   ([the key store](key-store.md)).
 
-After a settings change: `terraform -chdir=clouds/vm apply`, then `docker compose up -d` (the door reads its new config),
-then the key step.
+After a settings change: `terraform -chdir=clouds/vm apply`, then restart the doors so they read the new config, then
+the key step. `docker compose up -d` alone does not restart them: the config is a mounted file, and Compose only
+recreates a container whose own settings changed (1.1.5's pages said `docker compose up -d` here; fixed in 1.1.6):
+
+```bash
+docker compose restart door-admin door        # and door-classifier, door-gpu or door-developer, whichever you run
+docker compose restart keydesk                # if you run the key desk: it reads its members at start
+```
 
 The daily jobs (keys, budgets, the admin record), the eval gate and the example systemd timer are on
 [running it](running.md).

@@ -93,7 +93,7 @@ Budgets, limits, keys and their life mean what they mean on any edition
 
 - a team without `cloud: vm`;
 - a Vertex AI model;
-- an agent (agents need a Google identity);
+- an agent with a Google identity (on the VM, agents sign in by OIDC since 1.1.6: [identity](../concepts/identity.md));
 - the Google Cloud adapters.
 
 ## The door's settings
@@ -102,7 +102,9 @@ The door's own settings are environment variables in `open/.env`:
 
 | Setting | What it does | Read |
 |---|---|---|
-| `COMPOSE_PROFILES` | one door (`standard`, `classifier` or `gpu`), and any of `ollama` and `dashboard` | [what runs](index.md#what-runs) |
+| `COMPOSE_PROFILES` | one door (`standard`, `classifier` or `gpu`), and any of `ollama` and `dashboard`; since 1.1.6 also `developer` (the developers' door) and `keydesk` (the key desk) | [what runs](index.md#what-runs) |
+| `DOOR_LAYERS_IN_ORDER` | `1` (since 1.1.6, off by default): the rule check and Presidio first, the classifier only when they pass; same verdicts, faster refusals | [the open guardrail](guardrail.md#settings) |
+| `COMPOSE_FILE`, `CA_BUNDLE`, `HTTPS_PROXY`, `HTTP_PROXY`, `NO_PROXY` | a corporate proxy and CA bundle, through `compose.corporate.yaml` (since 1.1.6, off by default) | [install anywhere](install.md#on-premises-or-bare-metal) |
 | `ONEDOORAI_REPO`, `ONEDOORAI_SETTINGS` | your settings repository and its folder, mounted read-only | [get started](getting-started.md#set-it-up) |
 | `URL_ALLOW` | the hosts links may name; empty on a new install, so every link is refused | [allow links](getting-started.md#allow-the-hosts-links-may-name) |
 | `DOOR_GUARDRAILS`, `DOOR_CLASSIFIER`, `CLASSIFIER_*` | the guardrail's layers and the classifier | [the open guardrail](guardrail.md#settings) |

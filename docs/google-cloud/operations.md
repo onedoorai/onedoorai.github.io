@@ -36,12 +36,12 @@ run failing or finding changes; gateway 5xx; the database down. Each switch belo
 
 Most of what follows is a switch in the platform's settings (`settings/platform.json` in an onboarding repository, or
 `PLATFORM_TFVARS`), off unless set. The names are the variables in
-[clouds/gcp/platform/variables.tf](https://github.com/fluxorsoft/onedoorai/blob/v1.1.5/clouds/gcp/platform/variables.tf).
+[clouds/gcp/platform/variables.tf](https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/clouds/gcp/platform/variables.tf).
 
 ## The onboarding repository
 
 The gateway's code and an organisation's settings live apart. Make a **private** repository from
-[onboarding/](https://github.com/fluxorsoft/onedoorai/tree/v1.1.5/onboarding): it pins a gateway release, holds the catalogue, the platform's settings and one file per
+[onboarding/](https://github.com/fluxorsoft/onedoorai/tree/v1.1.6/onboarding): it pins a gateway release, holds the catalogue, the platform's settings and one file per
 team, and runs the gateway's own deploy workflow at that release. Its workflows:
 
 | Workflow | When | Does |
@@ -60,14 +60,14 @@ walks through it.
 
 ## Upgrading LiteLLM: the lane
 
-Put a new digest in [gateways/litellm/LITELLM_IMAGE](https://github.com/fluxorsoft/onedoorai/blob/v1.1.5/gateways/litellm/LITELLM_IMAGE) and run the deploy workflow with
+Put a new digest in [gateways/litellm/LITELLM_IMAGE](https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/gateways/litellm/LITELLM_IMAGE) and run the deploy workflow with
 `upgrade`. The migration and the admin service take the new image, then one region's gateway (the first region that is not
 the primary one). The runner checks that LiteLLM still accepts the way keys are made (`MODE=probe`), applies the settings,
 and the teams served there run their checks. Only then does every region move, and every team's checks run. A failure
 stops the lane with the other regions untouched. While both images run, the second region costs one more instance.
 
 Before an upgrade, read what changed in LiteLLM's Model Armor guardrail, and put the same version in
-[gateways/litellm/config](https://github.com/fluxorsoft/onedoorai/blob/v1.1.5/gateways/litellm/config/main.tf). The
+[gateways/litellm/config](https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/gateways/litellm/config/main.tf). The
 image's signature is verified, the migration runs first, and an unready revision gets no traffic. Pin digests of the LTS
 line, and let a release age about a week unless it fixes a security fault: on 21 October 2026 LiteLLM's `latest` and
 `main-stable` tags briefly carried malware. Roll back by reverting the commit, if the migration allows it: take a
@@ -221,6 +221,36 @@ It is never kept anywhere but the database and its secret. If a first install fa
 writing the secret, the gateways cannot sign in ("password authentication failed"); raise `db_password_round` by one and
 apply: both get a new password in the same run. Then restart the gateways (`clouds/gcp/scripts/db_common.sh` has
 `restart_gateways`, or redeploy). The same rotates the password on purpose.
+
+## The database's connections
+
+Every gateway, developers' door and the admin service keeps a pool of connections to Cloud SQL (5 an instance, one
+worker each), and the migration needs 5 more. The plan refuses settings where every instance at its maximum could open
+more than the server allows:
+
+```
+pool x (regions x gateway_maximum + door regions x door maximum + 1) + 5 <= server limit
+```
+
+Two optional settings in `size` (since 1.1.6), both unset by default and separate:
+
+- `db_max_connections`: Cloud SQL's `max_connections` flag, on the primary and the database copy alike (a copy's value
+  must be at least the primary's). Unset, the tier's own default applies. Only a value outside 14 to 262131 is refused;
+  a plan warns when it is more than twice Google's default for the tier's memory (each connection uses memory). Google
+  publishes a default for each tier's memory, not a ceiling, so a larger value is a warning, not a refusal. To refuse
+  above a limit of your own, change the `db_max_connections` validation in `clouds/gcp/platform/variables.tf` and
+  rebuild.
+- `db_pool_per_instance`: each instance's pool (LiteLLM's `database_connection_pool_limit`); unset, the image's 5.
+
+**Changing `db_max_connections` restarts Cloud SQL, and its copy**, during the apply. Measured on the trial size
+(db-g1-small, 1.1.6): the update took 22 seconds and the gateway lost the database for about 3 of them; chat calls every
+3 seconds with a team key all answered (136 of 136; keys and budgets are cached), while anything that must reach the
+database in that moment (a new key, the admin's pages) fails and can be retried. Every plan where it is set says so, and
+`scripts/tf.sh` prints "this apply restarts Cloud SQL" when a plan changes `database_flags`. Schedule such an apply for
+a quiet hour.
+
+"About 79 instances a region" in the sizing guide is that guide's assumption (a 400-connection server, 5 connections an
+instance, two regions), not a limit in the code: the check above is the limit.
 
 ## A load test
 

@@ -49,7 +49,7 @@ docker compose -f local/compose.yaml --profile dashboard up -d
   (`DASHBOARD_EMAIL_DOMAINS`): a user of another domain signs in at the provider and is then refused (403).
 - oauth2-proxy reads the provider's discovery document from inside its container, and your browser is sent to the same
   issuer, so the provider must be reachable at one address from both. For a test provider on your own machine, the
-  [DASHBOARD page](https://github.com/fluxorsoft/onedoorai/blob/v1.1.5/docs/DASHBOARD.md#compose) gives the settings
+  [DASHBOARD page](https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/docs/DASHBOARD.md#compose) gives the settings
   that split the two addresses.
 - The clone and the evidence folder must be readable by the dashboard's user (65532). A clone made under a strict
   umask answers 500 on every page until `chmod -R go+rX`.

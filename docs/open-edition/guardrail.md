@@ -108,6 +108,7 @@ On the door (environment):
 | `CLASSIFIER_THREADS` | torch's own | CPU threads for the classifier |
 | `CLASSIFIER_DEVICE` | `cuda` if there is a GPU, else `cpu` | where the classifier runs |
 | `CLASSIFIER_DOWNLOAD` | off | `1` lets the classifier download its model at start (the images never need it) |
+| `DOOR_LAYERS_IN_ORDER` | off | `1` (since 1.1.6): the rule check and Presidio run first, and the classifier only when they pass, so a request they refuse costs no classifier call. The verdicts are the same either way; only the time to a refusal and the classifier's load change (refusals by those two in 0.04 s instead of 1.5 s on a CPU). Set it in `open/.env`, then `docker compose up -d` |
 
 In the catalogue, `adapters.guardrail` names the first layer (`rules`) for the evidence's guardrail record. Team rule
 sets (`safety:`) are Model Armor's and do not change the open layers.
@@ -116,7 +117,7 @@ sets (`safety:`) are Model Armor's and do not change the open layers.
 
 | What | Where | Needs |
 |---|---|---|
-| The rule check, the normaliser, Presidio's decisions, the classifier's rules (windows, readings, self-test, fail closed), what a classifier reads | [tests/test_guardrails.py](https://github.com/fluxorsoft/onedoorai/blob/v1.1.5/tests/test_guardrails.py) | nothing (pretend engines) |
+| The rule check, the normaliser, Presidio's decisions, the classifier's rules (windows, readings, self-test, fail closed), what a classifier reads | [tests/test_guardrails.py](https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/tests/test_guardrails.py) | nothing (pretend engines) |
 | The bridge inside LiteLLM's hooks, held streams, refusals, 503, the usage record | `gateways/litellm/gateway/tests/test_doorguard.py` | LiteLLM |
 | The layers with their real models | `tests/test_guardrail_models.py` | `ONEDOORAI_TEST_MODELS=1`, the models (see the file) |
 | The open door image, end to end | `gateways/litellm/open/tests/test_open_door.py` | the door image (CI) |

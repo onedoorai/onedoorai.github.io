@@ -1,6 +1,6 @@
 ---
 title: "Reference"
-description: "The contract, the settings, the Python package and images, and licences."
+description: "The contract, the settings, the Python package and images, licences, and how OneDoorAI is released."
 ---
 
 # Reference
@@ -11,6 +11,7 @@ description: "The contract, the settings, the Python package and images, and lic
 | [Settings](settings.md) | the fields of the catalogue, a team file and the platform's settings |
 | [Python package and images](package.md) | the `onedoorai` commands and modules, and the signed images |
 | [Licences](licences.md) | OneDoorAI's licence and those of what it runs |
+| [How OneDoorAI is released](releasing.md) | the private dev repository, CI, the live test, the levels, and what `publish.yml` publishes |
 
-This site describes OneDoorAI **1.1.5**. The source of truth is the repository at its tag,
-[fluxorsoft/onedoorai at v1.1.5](https://github.com/fluxorsoft/onedoorai/tree/v1.1.5).
+This site describes OneDoorAI **1.1.6**. The source of truth is the repository at its tag,
+[fluxorsoft/onedoorai at v1.1.6](https://github.com/fluxorsoft/onedoorai/tree/v1.1.6).

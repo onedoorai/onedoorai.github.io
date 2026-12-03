@@ -6,7 +6,7 @@ description: "An organisation's settings, apart from the gateway's code: which r
 # The onboarding repository
 
 An organisation's settings live apart from the gateway's code, in a private repository made from the
-[onboarding/](https://github.com/fluxorsoft/onedoorai/tree/v1.1.5/onboarding) template: which release runs, which models
+[onboarding/](https://github.com/fluxorsoft/onedoorai/tree/v1.1.6/onboarding) template: which release runs, which models
 and places are allowed, and one file per team. Nothing in it is code.
 
 Keep it **private**: its settings name projects, and its workflow logs show them.
@@ -27,11 +27,13 @@ Keep it **private**: its settings name projects, and its workflow logs show them
 |---|---|---|
 | `plan.yml` | every pull request | checks the settings against every rule, offline; a broken rule fails it, with every reason |
 | `deploy.yml` | merge to main; or by hand (`plan`, `apply`, `settings`, `checks`, `upgrade`, `destroy`) | calls the gateway's own workflow at the pinned release |
-| `release-watch.yml` | Mondays | opens an issue when a newer gateway release is out (a pull request with a `RELEASE_WATCH_TOKEN` secret) |
-| `rotate.yml` | Mondays | opens a pull request for the next key-rotation step of each team that is due |
-| `model-watch.yml` | Mondays | opens an issue for each model within 30 days of its review date, naming the teams that use it; with `replaced_by:`, tests the replacement and comments on the issue |
+| `release-watch.yml` | Mondays, 06:00 UTC | opens an issue when a newer gateway release is out (a pull request with a `RELEASE_WATCH_TOKEN` secret) |
+| `rotate.yml` | Mondays, 07:00 UTC | opens a pull request for the next key-rotation step of each team that is due |
+| `model-watch.yml` | Mondays, 08:00 UTC | opens an issue for each model within 30 days of its review date, naming the teams that use it; with `replaced_by:`, tests the replacement and comments on the issue |
 | `evals.yml` | after each settings deploy | the eval gate for what the change needs; a bot pull request with every outcome. Inert without an `evals:` block |
-| `scorecard.yml` | Mondays | the guardrail scorecard for every model whose suites name it. Inert without one |
+| `scorecard.yml` | Mondays, 09:00 UTC | the guardrail scorecard for every model whose suites name it. Inert without one |
+
+[Workflows: how they run](workflows.md) has the times, the keyless sign-in and what each deploy action runs.
 
 Governed evaluation (from OneDoorAI 1.1.3) is off until you turn it on: `examples/evals/catalogue-evals.yaml` says
 how (an eval team, suites, `schema: 3`, and `eval_gate` in `settings/platform.json`). It needs "Allow GitHub Actions to

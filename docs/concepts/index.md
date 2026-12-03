@@ -59,4 +59,6 @@ testing](../google-cloud/security.md) has the details.
 
 The **apps' door** is for applications and agents. The Google Cloud edition can also run a **developers' door** for
 coding tools such as Codex CLI and Gemini CLI, with a key and a budget for each person
-([the developers' door](../google-cloud/developers.md)).
+([the developers' door](../google-cloud/developers.md)); since 1.1.6 the open edition can run it too (the `developer`
+profile). Since 1.1.6 a person can also get their own key from the key desk by signing in, and an agent can sign in with
+its own OIDC identity ([identity: agents and people](identity.md)).

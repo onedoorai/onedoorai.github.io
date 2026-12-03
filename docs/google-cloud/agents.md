@@ -39,6 +39,10 @@ The request filter verifies it (Google's signature, issuer, audience, expiry), f
 reads, and passes on the agent's own key, so LiteLLM checks its budget and limits as for any key. An identity that is not
 an agent of any team is refused. LiteLLM's paid JWT sign-in is not used. Agents with a key also work.
 
+Since 1.1.6 an agent can sign in with an OIDC identity from your own provider instead (Keycloak, Entra ID, Okta, Auth0),
+named in the team file by issuer and subject: [identity: agents and people](../concepts/identity.md), and on Google
+Cloud [OIDC agents and the key desk](oidc.md).
+
 ## A task, and acting for a person
 
 `X-Task-Id: <id>` (up to 64 letters, digits and `. _ : -`) is kept in the usage record, so a task's cost is one line

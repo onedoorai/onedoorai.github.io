@@ -11,8 +11,10 @@ the answer.
 | Field | What it says |
 |---|---|
 | `team`, `key`, `name`, `model` | who, with which key, which of the team's models, which provider model |
-| `project`, `location` | where the model ran and was billed |
+| `project`, `location` | where the model ran and was billed; for a `vllm` model (since 1.1.6), `location` is the catalogue's residency label |
 | `input_tokens`, `output_tokens`, `cost_usd`, `seconds` | what it took |
+| `cost_source` | where `cost_usd` comes from: `provider`, `configured` or `derived` (since 1.1.6, [below](#where-each-cost-comes-from)) |
+| `cost_basis` | only when there is one: the inputs of a `derived` cost, or `"no price set"` (since 1.1.6) |
 | `ok`, `error`, `error_code` | whether it succeeded, and why not |
 | `filters` | for a guardrail's refusal, the filters it named (since 1.1.3) |
 | `usage_known`, `usage_from`, `usage_estimate` | for a streamed answer the guardrail refused: whether its tokens and cost are known, and from where (since 1.1.4) |
@@ -23,6 +25,27 @@ the answer.
 | `cloud`, `gateway`, `door` | where it ran: `gcp`, `vm` (the open edition) or `local`, `litellm`, and `apps` or `developers` |
 
 [The contract](../reference/contract.md#6-the-usage-record) has every field with the record version that added it.
+
+## Record schema 3
+
+Since 1.1.6 the record's `schema` is 3. It adds `cost_source` and `cost_basis`; every version 2 field keeps its name,
+type and meaning. A reader of version 2 ignores the version 3 fields. In BigQuery the log sink adds the new columns
+itself: the first record that carries one can reach Cloud Logging before BigQuery has the column, and the BigQuery
+reader reads only the columns the table has. PostgreSQL keeps the whole record as jsonb.
+
+## Where each cost comes from
+
+Every record says where its `cost_usd` came from, in `cost_source`:
+
+| `cost_source` | Meaning |
+|---|---|
+| `provider` | the provider's published price (LiteLLM's price list), applied to the provider's reported tokens |
+| `configured` | the catalogue's own token `price`; an Ollama or vLLM model with no price is `configured` at 0 with `cost_basis: "no price set"`, so budgets do not count it |
+| `derived` | a vLLM model's GPU hour price divided by your estimate of tokens per hour: an estimate, never a bill. `cost_basis` carries the inputs: `{gpu_hour_usd, tokens_per_hour, estimated_on}` |
+| null | no model was called (refused at the key or before the call) |
+
+A derived price is set in the catalogue ([your own vLLM](../open-edition/own-models.md#cost)). The dashboard does not
+show `cost_source` in 1.1.6: its costs add up every source alike, so read `cost_source` in the records themselves.
 
 ## Every call, also the failed ones
 

@@ -20,6 +20,11 @@ description: "The security model of the Google Cloud edition, and what was teste
 - **Apps that could go round** must not hold `aiplatform` roles in their projects; `vpc_sc` puts a VPC Service Controls
   perimeter round every project (measured: enforced, every check passed).
 - **Model Armor lowers the risk of a trick; it does not remove it.** Give apps and their tools only what they need.
+- **Agents by OIDC keep the network closed** (since 1.1.6): the gateway never fetches from your identity provider. A job
+  of its own, `<name>-jwks`, with no VPC, publishes the allow-listed issuers' public keys to Secret Manager, and only
+  the runner can add a version ([OIDC agents and the key desk](oidc.md)).
+- **The key desk** (since 1.1.6) holds no master key, database address or admin address; its identity may read only its
+  members' key secrets and write audit objects it cannot read or delete ([the key desk](oidc.md#the-key-desk-behind-the-internal-load-balancer)).
 - **GitHub Actions** can deploy to all these projects. Its identity is accepted only from one repository's `gateway`
   environment (protect it with reviewers), or, on a plan without environments, only from `main`.
 
@@ -34,6 +39,33 @@ Report a fault privately through
     compare the digest.
 
 ## What was tested, and what was not
+
+### 1.1.6, live, 3 December 2026
+
+A v1.1.5 deployment from the onboarding repository was upgraded to 1.1.6: its plan was 0 to add, 5 to change, 0 to
+destroy, and a second plan found nothing. Every Google adapter passed again
+([adapters and levels](../concepts/adapters.md#the-levels-in-116)). Then the 1.1.6 switches were turned on:
+
+- **OIDC agents with the published keys**: the same 401 cases as the open edition (an issuer not allowed, an unknown
+  subject, a wrong audience, a person's token at the door, an expired token, a two-hour token), a stopped agent refused
+  within 0.1 s. **Key rotation**: a token on a new key refused until the job published it, then both keys answered; a
+  key published while passive and then made active answered at once. **The issuer down**: refresh failed, nothing
+  published, the alert opened about 3 minutes later; earlier tokens still answered; a forged signature and `alg: none`
+  refused; the Google agent answered throughout. The firewall log showed no connection from the gateway's subnet to
+  the issuer.
+- **The key desk** behind the internal load balancer: the same cases as the open edition; its identity can read its
+  members' keys only (the master key, the database address, other secrets and the admin service refused); only the
+  runner can add a JWKS version.
+- **vLLM** at a private endpoint: answer, stream, Model Armor refusing an injection on the vLLM row, the reasoning; an
+  unlisted endpoint refused at plan.
+- **`db_max_connections`**: 300000 and 13 refused; 150 warned; 100 applied, a 22 s Cloud SQL update, 136 of 136 calls
+  answered across it ([the database's connections](operations.md#the-databases-connections)).
+- **Secrets in logs**: none in about 5,000 lines.
+
+The open edition was tested live the same day ([what was tested](../open-edition/running.md#what-was-tested)).
+
+Not tested live in 1.1.6: Entra ID, Okta and Auth0 (Community); the 3-hour "no keys published" alert (in place, not
+waited out); the Gemini API (Google answered 503 all morning; its code is unchanged since 1.1.5, which it passed).
 
 ### 1.1.5, live, 2 December 2026
 
@@ -99,7 +131,7 @@ other run holds it).
 teams; both failovers; drift; key rotation; the alerts for models and for settings; BigQuery usage; 600 calls from one
 client at 114 a second (`GET /v1/models`, median 165 ms, no errors); teardown.
 
-**Every change** ([ci.yml](https://github.com/fluxorsoft/onedoorai/blob/v1.1.5/.github/workflows/ci.yml)): the image as
+**Every change** ([ci.yml](https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/.github/workflows/ci.yml)): the image as
 it ships, with the real LiteLLM, pretend models and a pretend Model Armor: what was shown to Model Armor, forbidden words
 in every place a request can hold them, answers streamed and whole, skipped and failed checks, long requests. The same
 tests fail on the first build's setup.
@@ -109,7 +141,7 @@ tests fail on the first build's setup.
 injection after 119,000 harmless characters is found.
 
 **Deployed whole** on 22 November 2026 from the published images (the runner with our settings added), trial size, two
-regions: all 35 checks ([apps/check.py](https://github.com/fluxorsoft/onedoorai/blob/v1.1.5/apps/check.py)) as each of
+regions: all 35 checks ([apps/check.py](https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/apps/check.py)) as each of
 the two teams, with real models and the real Model Armor; a streamed answer with a card number is blocked, and a clean
 one passes; the settings plan finds no change. The failover, drift, rotation, alert and load tests above ran on the
 first build, and were not repeated.
