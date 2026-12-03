@@ -85,7 +85,7 @@ and people get their own key from the key desk by signing in.
   internal load balancer; vLLM at a private endpoint; `db_max_connections`; no secrets in about 5,000 lines of logs
   ([security and testing](google-cloud/security.md#116-live-3-december-2026)).
 - **Not tested live**: Entra ID, Okta and Auth0 (Community); the 3-hour "no keys published" alert (in place, not waited
-  out); the Gemini API (Google answered 503 all morning; its code is unchanged since 1.1.5, which it passed); the GPU
+  out); the `gemini` adapter's own check (Google answered 503 for its models all morning; one call to gemini-3.1-flash-lite through the proxy answered 200; its code is unchanged since 1.1.5, which it passed); the GPU
   profile.
 
 ## 1.1.5

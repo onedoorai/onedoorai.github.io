@@ -88,5 +88,5 @@ checked out into `org/`, and the release's code at its tag.
 A failure in the first part stops the run before the other regions move: traffic stays on the last good revision there
 ([upgrading LiteLLM](operations.md#upgrading-litellm-the-lane)).
 
-Measured for 1.1.6: an `apply` from the onboarding repository took 23 minutes, a `destroy` 12 minutes; a 1.1.5
+Measured for 1.1.6: an `apply` from the onboarding repository took 21 minutes, a `destroy` 12 minutes; a 1.1.5
 deployment upgraded to 1.1.6 with the same settings planned the images only (0 to add, 5 to change, 0 to destroy).
