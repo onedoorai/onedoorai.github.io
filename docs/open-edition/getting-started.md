@@ -15,11 +15,11 @@ every step with its checks, see [install anywhere](install.md).
     - the classifier on the CPU: about 3 GB more memory, and seconds per call;
     - disk: 30 GB, or 40 GB with the classifier image.
 - **A settings repository**, a copy of `settings/open-example`. Every team says `cloud: vm`, and the catalogue chooses
-  the open adapters ([settings](settings.md)):
+  the open adapters, its model provider and identity too ([settings](settings.md)):
 
     ```yaml
     schema: 3
-    adapters: {guardrail: rules, cost_sink: postgres, evidence_store: s3, key_store: files}
+    adapters: {model_provider: ollama, guardrail: rules, identity: oidc, cost_sink: postgres, evidence_store: s3, key_store: files}
     ```
 
 - **For Gemini**: a Gemini API key on a **paid tier**. On the free tier, Google may use what is sent to improve its
@@ -30,7 +30,8 @@ every step with its checks, see [install anywhere](install.md).
 ## Set it up
 
 ```bash
-git clone --branch v1.1.6 https://github.com/fluxorsoft/onedoorai /opt/onedoorai && cd /opt/onedoorai/open
+sudo mkdir -p /opt/onedoorai /opt/settings-repo && sudo chown "$USER": /opt/onedoorai /opt/settings-repo
+git clone --branch v1.1.7 https://github.com/fluxorsoft/onedoorai /opt/onedoorai && cd /opt/onedoorai/open
 sudo ./setup.sh                                   # .env, secrets/ and keys/ with random values, never printed
 # the Gemini API key into the key store: see "The key store", the platform's own keys
 # in .env: ONEDOORAI_REPO=/opt/settings-repo and ONEDOORAI_SETTINGS=settings (your settings repository and its folder)
@@ -38,6 +39,14 @@ terraform -chdir=../clouds/vm init && terraform -chdir=../clouds/vm apply -var s
 docker compose up -d                              # PostgreSQL, SeaweedFS, the admin service, the door, Ollama
 docker compose exec ollama ollama pull qwen3:0.6b && docker compose exec ollama ollama cp qwen3:0.6b qwen3-0.6b
 ```
+
+The first line makes the two folders yours: cloned with `sudo`, they would be root's, and git refuses to work in a
+repository another user owns ("dubious ownership"). Clone your settings repository into `/opt/settings-repo` the same
+way.
+
+The door starts only when every key the catalogue names is stored. A hosted-model row (Gemini) with no key in the key
+store keeps the door and the admin service restarting; that is on purpose (a door never starts half-configured). Store
+the key, or take the row out, and they start.
 
 `setup.sh` makes what the Compose file needs, once, and never overwrites:
 
@@ -87,14 +96,21 @@ docker compose run --rm runner keys --teams /srv/generated/runner/teams.json --w
 - Keys are made, kept, rotated and deleted as the settings say. Their values are written only to the files key store
   ([the key store](key-store.md)).
 
-After a settings change: `terraform -chdir=clouds/vm apply`, then restart the doors so they read the new config, then
-the key step. `docker compose up -d` alone does not restart them: the config is a mounted file, and Compose only
-recreates a container whose own settings changed (1.1.5's pages said `docker compose up -d` here; fixed in 1.1.6):
+After a settings change: stop the doors, apply `clouds/vm`, start them, then the key step. The doors read the config
+only at start, and `docker compose up -d` alone does not restart them: the config is a mounted file, and Compose only
+recreates a container whose own settings changed (1.1.5's pages said `docker compose up -d` here; fixed in 1.1.6).
+Stop them first because the apply replaces the generated files: since 1.1.7 a door that restarts in that moment stops
+with "bind source path does not exist" and starts next time, where before Docker left an empty root-owned directory
+and the apply failed.
 
 ```bash
-docker compose restart door-admin door        # and door-classifier, door-gpu or door-developer, whichever you run
-docker compose restart keydesk                # if you run the key desk: it reads its members at start
+docker compose stop door-admin door door-classifier door-gpu door-developer keydesk     # whichever you run
+terraform -chdir=../clouds/vm apply -var settings_dir=/opt/settings-repo/settings
+docker compose up -d                          # the doors (and the key desk, which reads its members at start)
 ```
+
+A key keeps its team's models from when it was made. When a team gains a model or a fallback, set
+`keys_follow_team: true` in the catalogue or rotate the keys ([models](models.md#failover)).
 
 The daily jobs (keys, budgets, the admin record), the eval gate and the example systemd timer are on
 [running it](running.md).

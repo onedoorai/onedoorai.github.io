@@ -7,8 +7,8 @@ description: "A model you serve yourself on vLLM, behind the door beside the clo
 
 From 1.1.6, a model you serve yourself on [vLLM](https://docs.vllm.ai) can sit behind the door beside the cloud models.
 Every call to it is checked by the same guardrail, counted against the same budgets and recorded in the same usage
-records as any other call. The model provider is `vllm`, Certified for 1.1.6 `against vllm-0.34.0-cpu`
-([levels](../concepts/adapters.md#the-levels-in-116)).
+records as any other call. The model provider is `vllm`, Certified for 1.1.7 `against vllm-0.34.0-cpu`
+([levels](../concepts/adapters.md#the-levels-in-117)).
 
 ## Who owns what
 

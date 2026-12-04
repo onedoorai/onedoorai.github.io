@@ -15,7 +15,7 @@ release.
 
 ## In the private repository
 
-1. **A release branch** (for 1.1.6, `release-1.1.6`): every change is a commit; patch versions only.
+1. **A release branch** (for 1.1.7, `release-1.1.7`): every change is a commit; patch versions only.
 2. **CI on every push and pull request** (`ci.yml`), with no cloud access and pretend services. A newer push to the same
    branch replaces a run still going.
 3. **The live test**, by hand, against real services: `python live/run.py --edition google|open`. It writes
@@ -23,7 +23,7 @@ release.
    branch.
 4. **The levels**, by hand: `levels.yml` records the results files in the adapters' level files and opens a pull
    request.
-5. **Review and merge**, then the release commit and its tag (`v1.1.6`) are pushed to the public repository only.
+5. **Review and merge**, then the release commit and its tag (`v1.1.7`) are pushed to the public repository only.
 
 The publish workflow's jobs are guarded (`if: github.repository == 'fluxorsoft/onedoorai'`), so the private
 repository never publishes.
@@ -41,7 +41,8 @@ repository never publishes.
 
 Started by hand after the live test, with the results files the live run wrote (never written by hand). It runs
 `scripts/levels.py record` for each file (all files must be for the same release; only live passes are taken), writes
-the README's adapter table from the level files (`levels.py table`), checks the release (`levels.py check`), and opens
+the README's adapter table from the level files (`levels.py table`), checks the release (`levels.py check`; since 1.1.7, without `--release` it checks for the package's own version,
+as the publish step does, so the two cannot disagree), and opens
 a pull request with the level files and the README. [Adapters and levels](../concepts/adapters.md#levels) says what each
 level means.
 
@@ -58,19 +59,26 @@ On a `v*` tag, with no cloud access:
 
 ## What you get
 
-- Signed images at `ghcr.io/fluxorsoft/onedoorai/<image>:1.1.6`, each with an attested SBOM
+- Signed images at `ghcr.io/fluxorsoft/onedoorai/<image>:1.1.7`, each with an attested SBOM
   ([images](package.md#container-images)).
-- `pip install onedoorai==1.1.6` ([the package](package.md)).
-- The reusable workflows `deploy.yml@v1.1.6` and `gate.yml@v1.1.6`, which onboarding repositories call
+- `pip install onedoorai==1.1.7` ([the package](package.md)).
+- The reusable workflows `deploy.yml@v1.1.7` and `gate.yml@v1.1.7`, which onboarding repositories call
   ([workflows: how they run](../google-cloud/workflows.md)).
 
 Verify an image with cosign 3 or newer:
 
 ```bash
-cosign verify ghcr.io/fluxorsoft/onedoorai/gateway:1.1.6 \
+cosign verify ghcr.io/fluxorsoft/onedoorai/gateway:1.1.7 \
   --certificate-identity-regexp '^https://github.com/fluxorsoft/onedoorai/' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
+
+## Measured for 1.1.7
+
+The live test ran the open edition on one VM: the route of a new install on 1.1.6, the upgrade to 1.1.7 in place (about
+a minute, no database migration), then `live/run.py`. Eleven open edition adapters are Certified for 1.1.7; the Google
+Cloud adapters were not live-tested for 1.1.7 and stay Tested (1.1.6); the key store `secret-manager` stays Community
+([the levels in 1.1.7](../concepts/adapters.md#the-levels-in-117)).
 
 ## Measured for 1.1.6
 

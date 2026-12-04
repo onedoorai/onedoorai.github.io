@@ -15,7 +15,7 @@ adapters:
 
 | Adapter | For | Where a value is | Level |
 |---|---|---|---|
-| `files` | the open edition | `<KEY_STORE_DIR>/<project>/<secret>/<version>`; a team on the VM's project is its own name unless set | Certified 1.1.6 |
+| `files` | the open edition | `<KEY_STORE_DIR>/<project>/<secret>/<version>`; a team on the VM's project is its own name unless set | Certified 1.1.7 |
 | `secret-manager` (default) | the Google Cloud edition | Secret Manager in the team's own project: `llm-gateway-key`, `llm-key-<handle>`, `llm-eval-key-<role>` | Community |
 
 `secret-manager` is the code the key step has always used, now behind the key store interface, so a Google Cloud

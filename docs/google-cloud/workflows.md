@@ -6,11 +6,11 @@ description: "Every workflow of the onboarding repository and when it runs (plan
 # Workflows: how they run
 
 Your settings live in your own repository, made from the
-[onboarding/](https://github.com/fluxorsoft/onedoorai/tree/v1.1.6/onboarding) template
+[onboarding/](https://github.com/fluxorsoft/onedoorai/tree/v1.1.7/onboarding) template
 ([the onboarding repository](onboarding.md)). Changes are pull requests; a merge deploys; Monday jobs keep the release,
 the keys, the models and the guardrail scorecard current. The work is done by OneDoorAI's reusable workflows,
-`deploy.yml` and `gate.yml`, called at the release pinned in `GATEWAY_VERSION` (for 1.1.6:
-`fluxorsoft/onedoorai/.github/workflows/deploy.yml@v1.1.6` with `version: v1.1.6`).
+`deploy.yml` and `gate.yml`, called at the release pinned in `GATEWAY_VERSION` (for 1.1.7:
+`fluxorsoft/onedoorai/.github/workflows/deploy.yml@v1.1.7` with `version: v1.1.7`).
 
 ![The onboarding repository's workflows](../assets/images/15-onboarding-workflows.png)
 

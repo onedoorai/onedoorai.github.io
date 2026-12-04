@@ -5,10 +5,10 @@ description: "OneDoorAI's licence, LiteLLM's, Inspect's, the runner's Terraform,
 
 # Licences
 
-- **OneDoorAI** is [Apache-2.0](https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/LICENSE).
+- **OneDoorAI** is [Apache-2.0](https://github.com/fluxorsoft/onedoorai/blob/v1.1.7/LICENSE).
 - **LiteLLM** is MIT, except its `enterprise` folder, whose licence does not allow production use or distribution
   without an agreement with BerriAI. OneDoorAI does not use it, so
-  [the gateway image](https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/gateways/litellm/gateway/Dockerfile) leaves it
+  [the gateway image](https://github.com/fluxorsoft/onedoorai/blob/v1.1.7/gateways/litellm/gateway/Dockerfile) leaves it
   out.
 - **Inspect** (`inspect_ai`) is MIT, from the [UK AI Security Institute](https://inspect.aisi.org.uk/). OneDoorAI's
   governed evaluation runs Inspect's own tasks and scorers through the door, and installs it with

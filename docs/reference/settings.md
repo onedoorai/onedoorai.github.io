@@ -17,8 +17,8 @@ The [open edition](../open-edition/settings.md) reads the same catalogue and tea
 its own switches are environment settings in `open/.env`.
 
 Every rule is checked by the plan on every pull request. The rules themselves are in
-[core/settings](https://github.com/fluxorsoft/onedoorai/tree/v1.1.6/core/settings), and the
-[example settings](https://github.com/fluxorsoft/onedoorai/tree/v1.1.6/settings/example) are a working starting point.
+[core/settings](https://github.com/fluxorsoft/onedoorai/tree/v1.1.7/core/settings), and the
+[example settings](https://github.com/fluxorsoft/onedoorai/tree/v1.1.7/settings/example) are a working starting point.
 
 ## The catalogue
 
@@ -67,7 +67,7 @@ Every rule is checked by the plan on every pull request. The rules themselves ar
 ## The platform's settings
 
 The Google Cloud edition's switches are the variables of
-[clouds/gcp/platform/variables.tf](https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/clouds/gcp/platform/variables.tf),
+[clouds/gcp/platform/variables.tf](https://github.com/fluxorsoft/onedoorai/blob/v1.1.7/clouds/gcp/platform/variables.tf),
 each off unless set. The main ones:
 
 | Switch | What it does | Read |

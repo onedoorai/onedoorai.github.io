@@ -20,6 +20,12 @@ usage records, and writes nothing.
   the dashboard's own key, which may only read and list (`secrets/dashboard-evidence-access-key` and
   `secrets/dashboard-evidence-secret-key`, made by `setup.sh`; [evidence](evidence.md#the-dashboard-and-the-admin-record));
   usage records from PostgreSQL with the reader role, which may only read them.
+- **Name the open adapters.** The catalogue should name its `model_provider` and `identity` (the example says
+  `ollama` and `oidc`): without them the dashboard shows the Google Cloud defaults (`vertex`, `google`)
+  ([settings](settings.md#the-catalogues-open-adapters)).
+- **Its libraries.** `opentelemetry-api` 1.46.0 breaks the telemetry of the FastAPI release the dashboard uses, so every
+  request answered 500 on a fresh install. Since 1.1.7 the dashboard image pins 1.45.3, and the package's `[dashboard]`
+  extra requires `opentelemetry-api<1.46`.
 
 ## Turn it on
 

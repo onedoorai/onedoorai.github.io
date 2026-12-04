@@ -51,7 +51,7 @@ Since 1.1.4, two adapters run without a cloud, both off by default:
 
 The bigquery and postgres cost sinks can also add up records themselves (`aggregate`), so the
 [dashboard](../dashboard/index.md) reads small sums rather than a million rows.
-[OPERATIONS](https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/docs/OPERATIONS.md#the-postgresql-cost-sink-and-the-files-evidence-store)
+[OPERATIONS](https://github.com/fluxorsoft/onedoorai/blob/v1.1.7/docs/OPERATIONS.md#the-postgresql-cost-sink-and-the-files-evidence-store)
 has the details.
 
 ## The open edition's adapters
@@ -82,6 +82,37 @@ Each adapter has a level that says how it was last proven:
 Levels are written only from a live run's results, never by hand
 (`adapters/<kind>/<name>/level.yaml`). A release in which an adapter is called Certified without its own live pass is
 refused by the publish workflow, and CI fails when the table in the README differs from the files.
+
+## The levels in 1.1.7
+
+Eleven adapters passed a live test for 1.1.7, all on the open edition, on 4 December 2026: postgres, the files evidence
+store, the files key store, ollama, gemini, rules, presidio, the classifier, s3 (on SeaweedFS and on Cloudflare R2), vllm
+(against vllm-0.34.0-cpu) and oidc (against keycloak-26.4.7). The Google Cloud adapters were not live-tested for 1.1.7
+and stay Tested, from their pass for 1.1.6. The key store `secret-manager` stays Community.
+
+| Kind | Adapter | Level | Last live pass |
+|---|---|---|---|
+| model_provider | `gemini` | Certified | 1.1.7 (2026-12-04) |
+| model_provider | `ollama` | Certified | 1.1.7 (2026-12-04) |
+| model_provider | `vertex` | Tested | 1.1.6 (2026-12-03) |
+| model_provider | `vllm` | Certified | 1.1.7 (2026-12-04, against vllm-0.34.0-cpu) |
+| guardrail | `classifier` | Certified | 1.1.7 (2026-12-04) |
+| guardrail | `model-armor` | Tested | 1.1.6 (2026-12-03) |
+| guardrail | `presidio` | Certified | 1.1.7 (2026-12-04) |
+| guardrail | `rules` | Certified | 1.1.7 (2026-12-04) |
+| identity | `google` | Tested | 1.1.6 (2026-12-03) |
+| identity | `oidc` | Certified | 1.1.7 (2026-12-04, against keycloak-26.4.7) |
+| cost_sink | `bigquery` | Tested | 1.1.6 (2026-12-03) |
+| cost_sink | `postgres` | Certified | 1.1.7 (2026-12-04) |
+| evidence_store | `files` | Certified | 1.1.7 (2026-12-04) |
+| evidence_store | `gcs` | Tested | 1.1.6 (2026-12-03) |
+| evidence_store | `s3` | Certified | 1.1.7 (2026-12-04) |
+| key_store | `files` | Certified | 1.1.7 (2026-12-04) |
+| key_store | `secret-manager` | Community | none |
+
+The `oidc` adapter covers any OpenID Connect provider, but only Keycloak is proven live: Entra ID, Okta and Auth0 are
+Community ([identity](identity.md#provider-notes)). Since 1.1.7, `scripts/levels.py check` without `--release` checks
+the levels for the package's own version, as the publish step does, so the two cannot disagree.
 
 ## The levels in 1.1.6
 
@@ -138,4 +169,4 @@ existing code behind the new interface.
 | key_store | `secret-manager` | Community | none |
 
 Every adapter is covered by conformance tests with pretend services on every change
-([tests/test_adapters.py](https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/tests/test_adapters.py)).
+([tests/test_adapters.py](https://github.com/fluxorsoft/onedoorai/blob/v1.1.7/tests/test_adapters.py)).

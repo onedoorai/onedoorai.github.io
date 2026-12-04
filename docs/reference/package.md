@@ -23,12 +23,15 @@ pip install "onedoorai[oidc]"       # the OIDC identity adapter (since 1.1.6)
 pip install "onedoorai[login]"      # onedoorai login with the operating system's keychain (since 1.1.6)
 ```
 
-The `inspect` extra is tested with `inspect_ai` 0.3.292, and allows 0.3.292 up to, not including, 0.3.300. The upper
-bound moves one Inspect release at a time, and only after the plug-in's tests pass on that release. The runner and
-dashboard images install exactly 0.3.292.
+The `inspect` extra is tested with `inspect_ai` 0.3.292, 0.3.293 and 0.3.294, and allows 0.3.292 up to, not including,
+0.3.300. The upper bound moves one Inspect release at a time, and only after the plug-in's tests pass on that release.
+The runner and dashboard images install exactly 0.3.294, the newest tested release.
+
+The `dashboard` extra requires `opentelemetry-api<1.46` (since 1.1.7): 1.46.0 breaks the telemetry of the FastAPI
+release the dashboard uses, and every request answered 500. The dashboard image pins 1.45.3.
 
 To install the command line with every dependency pinned by hash (the release's `requirements/cli.txt`):
-`pip install --require-hashes -r requirements/cli.txt && pip install --no-deps onedoorai==1.1.6`.
+`pip install --require-hashes -r requirements/cli.txt && pip install --no-deps onedoorai==1.1.7`.
 
 ## Commands
 
@@ -77,11 +80,11 @@ To install the command line with every dependency pinned by hash (the release's 
 | `ghcr.io/fluxorsoft/onedoorai/door-gpu` | the same for an NVIDIA GPU: built and published, not tested live on a GPU; T4 speed measured separately ([the GPU profile](../open-edition/gpu.md)) |
 | `ghcr.io/fluxorsoft/onedoorai/runner-open` | the open edition's jobs and eval gate |
 
-They are signed. The open edition's `open/compose.yaml` names OneDoorAI's images by version tag (`1.1.6`) and the
+They are signed. The open edition's `open/compose.yaml` names OneDoorAI's images by version tag (`1.1.7`) and the
 third-party images by digest. Verify with cosign 3 or newer:
 
 ```bash
-cosign verify ghcr.io/fluxorsoft/onedoorai/gateway:1.1.6 \
+cosign verify ghcr.io/fluxorsoft/onedoorai/gateway:1.1.7 \
   --certificate-identity-regexp '^https://github.com/fluxorsoft/onedoorai/' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```

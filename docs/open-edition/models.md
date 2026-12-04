@@ -5,9 +5,8 @@ description: "Gemini through the Gemini API with a paid-tier key, local models t
 
 # Models
 
-Three model providers serve the open edition ([adapters and levels](../concepts/adapters.md#the-levels-in-116)):
-`ollama` and `vllm` are Certified for 1.1.6 by a live run; `gemini` is Tested (its live pass was for 1.1.5, and its code
-is unchanged since).
+Three model providers serve the open edition ([adapters and levels](../concepts/adapters.md#the-levels-in-117)):
+`ollama`, `vllm` and `gemini` are Certified for 1.1.7 by a live run (4 December 2026).
 
 | Provider | Catalogue | Row in the door's config | Notes |
 |---|---|---|---|
@@ -55,6 +54,11 @@ Failover works as on any edition: a team model's `fallback` is another of its mo
 team's `chat` (Gemini) falls back to its local model, so a failing Gemini call is answered by Ollama on the machine. The live
 test of 1.1.5 ran a fallback from a failing model to the local one.
 
+A key keeps the list of models its team had when the key was made. When you give a team a new model, or a fallback,
+set `keys_follow_team: true` in the catalogue (off by default) so the key step adds it to the team's existing keys, or
+rotate the keys. Otherwise the old keys get 403 on the new model, and a fallback to it fails
+([keys that follow the team file](../concepts/teams-and-keys.md#keys-that-follow-the-team-file)).
+
 ## What was tested
 
 In the live test of 1.1.5: Ollama (`qwen3:0.6b`, cost 0); a fallback from a failing model to the local one; Gemini
@@ -65,3 +69,6 @@ In the live test of 1.1.6 (3 December 2026): vLLM 0.34.0 on a CPU (`Qwen/Qwen3-0
 card number refused; the reasoning checked; `cost_source: derived` with the exact cost; a fallback to Ollama with vLLM
 stopped; and the gate with a vLLM candidate, its licence in the evidence. The Gemini API was not tested live in 1.1.6
 (Google answered 503 all morning).
+
+In the live test of 1.1.7 (4 December 2026, one VM): Ollama, Gemini through the Gemini API and vLLM (vllm-openai-cpu
+0.34.0) all passed, so the three are Certified for 1.1.7.

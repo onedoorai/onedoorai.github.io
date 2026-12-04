@@ -26,6 +26,14 @@ sudo systemctl daemon-reload && sudo systemctl enable --now onedoorai-jobs.timer
 
 Their lines go to the journal (`journalctl -u onedoorai-jobs`): alert on `"level": "100"` and on a failed unit.
 
+The admin record and the key desk write to the same evidence store: the key desk's events go to
+`audit/keydesk-<time>-<id>/`, the admin record to `audit/<UTC time>/`. Since 1.1.7 `audit` reads only the admin-record
+folders, so the chain continues past the key desk's events. In 1.1.6 it took the newest folder as the previous record,
+and from the first key desk sign-in on, every run failed (HTTP 404).
+
+With a judge on the machine's processor, run the gate with `--max-connections 1` and short judge instructions
+([a judge on a CPU](../evaluation/notes.md#a-judge-on-a-cpu)).
+
 The eval gate works as on any edition ([governed evaluation](../evaluation/index.md)): its evidence goes to the `s3`
 store, write-once ([evidence](evidence.md)), and its eval keys come from the key store ([the key store](key-store.md)).
 
@@ -38,7 +46,7 @@ store, write-once ([evidence](evidence.md)), and its eval keys come from the key
 - **Signed images.** The door images are signed:
 
     ```bash
-    cosign verify ghcr.io/fluxorsoft/onedoorai/door:1.1.6 \
+    cosign verify ghcr.io/fluxorsoft/onedoorai/door:1.1.7 \
       --certificate-identity-regexp '^https://github.com/fluxorsoft/onedoorai/' \
       --certificate-oidc-issuer https://token.actions.githubusercontent.com
     ```
@@ -60,15 +68,36 @@ store, write-once ([evidence](evidence.md)), and its eval keys come from the key
 
 ## Upgrades and backups
 
-- **Upgrades.** Pull the new release's images (in `open/compose.yaml`, OneDoorAI's own images are pinned by version
-  tag and the third-party images by digest), apply `clouds/vm` again, then `docker compose up -d` (the new image tags recreate the doors, so they read the new
-  config) and the key step. LiteLLM's database schema is migrated by the admin service on start.
+- **Upgrades.** Back up first (below). Pull the new release's images (in `open/compose.yaml`, OneDoorAI's own images
+  are pinned by version tag and the third-party images by digest), stop the doors, apply `clouds/vm` again, then
+  `docker compose up -d` (the new image tags recreate the doors, so they read the new config) and the key step.
+  LiteLLM's database schema is migrated by the admin service on start. From 1.1.6 to 1.1.7, measured live on a door
+  with 1.1.6 data: about a minute, every key and usage record kept, no database migration (LiteLLM is unchanged).
+- **Generated files.** The doors mount the files in `generated/` with `create_host_path: false` (since 1.1.7). A file
+  missing for a moment, during an apply while a door restarts, stops that container ("bind source path does not
+  exist"), and its next start after the apply works. Before 1.1.7, Docker left an empty root-owned directory in its
+  place and the apply failed. The safe order is always: stop the doors, apply, start them.
+- **When PostgreSQL is down** the doors keep answering (a database never fails a call), but the usage records of those
+  calls are not written, and are not retried when it returns: the door logs `llm cost sink failed` and keeps the
+  record's line in its own log. Plan database restarts for a quiet moment.
 - **Back up**:
     - the PostgreSQL volume (`pg_dump` the `litellm` and `usage` databases);
     - `open/.env`, `open/secrets/` and `open/keys/`;
     - the SeaweedFS volume, or use R2 with a bucket lock instead.
 
 ## What was tested
+
+### 1.1.7, 4 December 2026
+
+On one VM: the route of a new install on 1.1.6, the upgrade to 1.1.7 in place (back up, stop the doors, apply, start
+them, the key step: about a minute, no migration), then the live suite (`live/run.py`):
+
+- **OIDC**: 13 of 13 checks against Keycloak 26.4.7.
+- **Adapters**: postgres, the files evidence store, the files key store, Ollama, the Gemini API, rules, Presidio, the
+  classifier, S3 (SeaweedFS and Cloudflare R2) and vLLM (vllm-openai-cpu 0.34.0) all passed, so these are Certified
+  for 1.1.7 ([levels](../concepts/adapters.md#the-levels-in-117)).
+
+The Google Cloud adapters were not live-tested for 1.1.7, and stay Tested (1.1.6).
 
 ### 1.1.6, 3 December 2026
 

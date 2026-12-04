@@ -8,8 +8,8 @@ description: "OneDoorAI on any Linux machine with Docker Compose: a VM in any cl
 OneDoorAI on any Linux machine with Docker Compose, with no cloud project and no cloud account: a VM in any cloud, an
 on-premises or bare-metal server, a workstation, or a machine with an NVIDIA GPU. It is protected from the first call,
 and it uses the same settings files and the same rules as the [Google Cloud edition](../google-cloud/index.md). New in
-1.1.5; this site describes it at 1.1.6, which adds agents by OIDC, the key desk, your own vLLM, the developers' door and
-a corporate proxy setting.
+1.1.5; 1.1.6 added agents by OIDC, the key desk, your own vLLM, the developers' door and a corporate proxy setting. This
+site describes it at 1.1.7, a release of fixes from running it end to end.
 
 !!! tip "Install it"
     [Install anywhere](install.md) is the step-by-step guide: what you need, the differences for a cloud VM, your own
@@ -48,7 +48,7 @@ of its models), and agents with a Google identity are refused: on the VM agents 
 ## What runs
 
 `open/compose.yaml` runs these services. Every port is published on 127.0.0.1 only. OneDoorAI's own images are pinned
-by version tag (`1.1.6`), and the third-party images (PostgreSQL, SeaweedFS, Ollama, oauth2-proxy) by digest:
+by version tag (`1.1.7`), and the third-party images (PostgreSQL, SeaweedFS, Ollama, oauth2-proxy) by digest:
 
 | Service | Image | What it does | Port (127.0.0.1 only) |
 |---|---|---|---|
@@ -68,6 +68,16 @@ Exactly one door for apps runs (the developers' door can run beside it). Choose 
 (`standard,ollama` by default). Which door to choose is a question of the
 [prompt-injection classifier](guardrail.md#turning-the-classifier-on): off (`standard`), on the CPU (`classifier`), or
 on a GPU (`gpu`).
+
+To switch doors (from `standard` to `classifier`, say), stop and remove the running door before you start the new one.
+Both listen on 4001, and `docker compose up -d` does not stop a service whose profile you took out, so the new door
+cannot take the port:
+
+```bash
+docker compose stop door door-classifier door-gpu && docker compose rm -f door door-classifier door-gpu
+sudo sed -i 's/^COMPOSE_PROFILES=standard/COMPOSE_PROFILES=classifier/' .env      # or edit .env
+docker compose up -d
+```
 
 ## What it costs
 

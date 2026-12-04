@@ -1,6 +1,6 @@
 ---
 title: "Releases"
-description: "What OneDoorAI 1.1.1, 1.1.2, 1.1.3, 1.1.4, 1.1.5 and 1.1.6 changed."
+description: "What OneDoorAI 1.1.1, 1.1.2, 1.1.3, 1.1.4, 1.1.5, 1.1.6 and 1.1.7 changed."
 ---
 
 # Releases
@@ -11,6 +11,55 @@ Each release is a tag of [fluxorsoft/onedoorai](https://github.com/fluxorsoft/on
 `ghcr.io/fluxorsoft/onedoorai/{door,door-classifier,door-gpu,runner-open}`. Since 1.1.6 each image carries a signed SBOM.
 Additions are off by default: a deployment upgraded with the same
 settings behaves as before, except for the fixes.
+
+## 1.1.7
+
+December 2026 (tested live on 4 December 2026). [Release on GitHub](https://github.com/fluxorsoft/onedoorai/releases/tag/v1.1.7).
+`pip install onedoorai==1.1.7`. Fixes only, found by running the open edition end to end: nothing new to switch on, and
+nothing that was on changes. LiteLLM stays at 1.110.3; the runner and dashboard images move to Inspect 0.3.294 (the
+Inspect plug-in is tested with 0.3.292, 0.3.293 and 0.3.294). Eleven open edition adapters are Certified for 1.1.7 by a
+live run; the Google Cloud adapters stay Tested (1.1.6) ([levels](concepts/adapters.md#the-levels-in-117)).
+
+**Fixes**
+
+- **The admin record works beside the key desk.** On the open edition the key desk writes its events to the same store
+  as the daily admin record (`audit/keydesk-<time>-<id>/`). `onedoorai audit` took the newest folder as the previous
+  record, so from the first key desk sign-in on, every run failed (HTTP 404). It now reads only admin-record folders
+  (`audit/<UTC time>/`), and the chain continues; the Google Cloud reader takes only `audit/<time>.json` as well.
+- **A generated file never becomes a directory.** The doors mount the files in `generated/` with
+  `create_host_path: false`: a file missing for a moment (an apply while a door restarts) now stops that container
+  ("bind source path does not exist"), and the next start after the apply works. Before, Docker left an empty
+  root-owned directory in its place and the apply failed. The safe order: stop the doors, apply, start them
+  ([get started](open-edition/getting-started.md#teams-and-keys)).
+- **A team without `cloud: vm` is told so.** A team file that names no cloud and lacks only `project` and
+  `app_service_account` gets "(a team on the open edition's machine says cloud: vm and needs neither)".
+- **The dashboard works with today's libraries.** `opentelemetry-api` 1.46.0 breaks the telemetry of FastAPI 0.165, so
+  every dashboard request answered 500 on a fresh install. The dashboard image pins 1.45.3, and the `[dashboard]` extra
+  requires `opentelemetry-api<1.46`.
+- **Adapter levels follow the release being checked.** `scripts/levels.py check` without `--release` now checks for the
+  package's own version, as the publish step does, so the two can no longer disagree.
+- **Documentation** ([install anywhere](open-edition/install.md), [notes for evaluators](evaluation/notes.md)): make
+  `/opt/onedoorai` yours before cloning as an ordinary user; the door starts only when every key the catalogue names is
+  stored; `keys_follow_team` (or a rotation) when a team gains a model or a fallback; switching doors (stop and remove
+  the running one first: both use 4001); while PostgreSQL is down, calls are answered but their records are not written
+  or retried; a judge on a CPU (`--max-connections 1`, short judge instructions); the open example catalogue names its
+  `model_provider` (`ollama`) and `identity` (`oidc`).
+
+**Upgrading from 1.1.6** (measured live on 4 December 2026, a door with 1.1.6 data): back up, stop the doors, apply
+`clouds/vm`, start them, run the key step. About a minute; every key and usage record kept; no database migration
+(LiteLLM is unchanged).
+
+**Tested live**, 4 December 2026, the open edition on one VM: the route of a new install on 1.1.6, the upgrade in place,
+then `live/run.py`. OIDC 13 of 13 against Keycloak 26.4.7; postgres, the files evidence store, the files key store,
+Ollama, the Gemini API, rules, Presidio, the classifier, S3 (SeaweedFS and Cloudflare R2) and vLLM (vllm-openai-cpu
+0.34.0) all passed ([what was tested](open-edition/running.md#what-was-tested)). The Google Cloud adapters (`vertex`,
+`model-armor`, `google`, `bigquery`, `gcs`) were not live-tested for 1.1.7 and stay Tested (1.1.6); `secret-manager`
+stays Community.
+
+**The tag 1.1.8-rc1** holds the same fixes on LiteLLM 1.112.1. It is source only (no images, no package) and is not a
+release: with one worker per door it answered about 13% fewer calls a second than 1.110.3 at the door's limit, and
+upstream LiteLLM alone showed the same direction (median 1.68 s instead of 1.01 s at 60 calls a second against a 1 s
+model). LiteLLM 1.110.3 stays until that is understood.
 
 ## 1.1.6
 

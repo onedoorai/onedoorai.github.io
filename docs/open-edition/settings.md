@@ -36,6 +36,8 @@ A schema 3 catalogue names the adapter of each kind ([adapters](../concepts/adap
 schema: 3
 key_maker: litellm
 adapters:
+  model_provider: ollama        # the default a row without `provider` gets; each model below names its own. Say it on
+  identity: oidc                # the open edition, or the dashboard shows the Google Cloud defaults (vertex, google)
   guardrail: rules              # the open guardrail: rules, Presidio and (when switched on) the classifier
   cost_sink: postgres
   evidence_store: s3            # SeaweedFS in the Compose file, or Cloudflare R2; files for a folder
@@ -91,7 +93,8 @@ Budgets, limits, keys and their life mean what they mean on any edition
 
 `clouds/vm` refuses settings one VM cannot serve, and lists every reason, as any settings plan does:
 
-- a team without `cloud: vm`;
+- a team without `cloud: vm` (since 1.1.7, a team file that names no cloud and lacks only `project` and
+  `app_service_account` is told that a team on the open edition's machine says `cloud: vm` and needs neither);
 - a Vertex AI model;
 - an agent with a Google identity (on the VM, agents sign in by OIDC since 1.1.6: [identity](../concepts/identity.md));
 - the Google Cloud adapters.

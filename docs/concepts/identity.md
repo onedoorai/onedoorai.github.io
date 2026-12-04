@@ -91,7 +91,7 @@ issuer's keys cannot be had at all (never fetched or published), the call is a 5
 | Auth0 | Community | an API whose identifier is `door_audience`, and `audience` on every token request: without it Auth0 issues an opaque token | `<client id>@clients` |
 
 Keycloak is the provider OneDoorAI tests live. Entra ID, Okta and Auth0 are **Community**: documented and unit-tested
-against the provider's published behaviour, with no live guarantee ([levels](adapters.md#the-levels-in-116)).
+against the provider's published behaviour, with no live guarantee ([levels](adapters.md#the-levels-in-117)).
 
 ## Groups
 
@@ -168,7 +168,7 @@ onedoorai run --team orders -- codex               # the tool gets LLM_KEY (and 
 - `onedoorai run -- <tool>` hands the key to a tool in its environment only.
 
 To install with every dependency pinned by hash (the release's `requirements/cli.txt`):
-`pip install --require-hashes -r requirements/cli.txt && pip install --no-deps onedoorai==1.1.6`.
+`pip install --require-hashes -r requirements/cli.txt && pip install --no-deps onedoorai==1.1.7`.
 
 ### Who you are
 

@@ -6,7 +6,7 @@ description: "BigQuery views over the usage record, by team, model, place, task 
 # Cost reports
 
 Views over the usage record in BigQuery, made by the deploy workflow after its checks (the table exists only once a call has
-been made). Each file in [docs/reports](https://github.com/fluxorsoft/onedoorai/tree/v1.1.6/docs/reports) is one view; `{{dataset}}` is the usage dataset (`<project>.<name>_usage`). Connect Looker Studio, or any
+been made). Each file in [docs/reports](https://github.com/fluxorsoft/onedoorai/tree/v1.1.7/docs/reports) is one view; `{{dataset}}` is the usage dataset (`<project>.<name>_usage`). Connect Looker Studio, or any
 tool that reads BigQuery, to the views. None of them holds a question or an answer.
 
 | View | One row per |

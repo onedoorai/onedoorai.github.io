@@ -8,10 +8,12 @@ description: "Run OneDoorAI outside Google Cloud, step by step: what you need, t
 The open edition runs on any Linux machine with Docker: a VM in any cloud, an on-premises or bare-metal server, a
 workstation, or a machine with an NVIDIA GPU. The steps are the same everywhere; only a few things around them differ.
 This page gives what you need, the differences for each kind of machine, then the common steps, exactly as release
-1.1.6 does them.
+1.1.7 does them.
 
 !!! note "What was tested"
-    The 1.1.6 release test ran the open edition live again on one Linux VM, with Keycloak, a CPU vLLM and a
+    The 1.1.7 release test ran the open edition end to end on one VM: the route of a new install on 1.1.6, the
+    upgrade to 1.1.7 in place, then the live suite, with Keycloak, a CPU vLLM, SeaweedFS and Cloudflare R2
+    ([what was tested](running.md#what-was-tested)). The 1.1.6 release test ran the open edition live again on one Linux VM, with Keycloak, a CPU vLLM and a
     TLS-inspecting proxy ([what was tested](running.md#what-was-tested)). The 1.1.5 release test ran the open edition live on one cloud Linux VM (4 vCPU, 16 GB, no GPU), with the standard
     door and the classifier door ([what was tested](running.md#what-was-tested)). Your own servers and a workstation
     are the same kind of machine to OneDoorAI: Linux with Docker. The `door-gpu` image is built and published, but has
@@ -24,7 +26,9 @@ This page gives what you need, the differences for each kind of machine, then th
   `sudo`.
 - **Model access**: a Gemini API key on a **paid tier** ([models](models.md)), and Ollama for local models (in the
   Compose file). The door reads the Gemini key from the key store when it starts, and a door whose key cannot be read
-  does not start, so you add it before the first `docker compose up`.
+  does not start, so you add it before the first `docker compose up`. The same holds for every hosted-model key the
+  catalogue names: the door and the admin service keep restarting until each one is stored. That is on purpose, so a
+  door never starts half-configured; store the key, or take the model out of the catalogue, and they start.
 - **For the dashboard**: an OIDC client at any OIDC provider, and a DNS name with TLS in front of port 4002.
 
 ### Size
@@ -96,7 +100,7 @@ Read the section for your machine, then follow [the common steps](#the-common-st
     With Ollama only, the door needs no outbound access.
 
 - **Without internet access**: the release has no offline installer. The images and Ollama's models must be reachable,
-  or mirrored where the machine can reach them. OneDoorAI's images are pinned by version tag (`1.1.6`) and the
+  or mirrored where the machine can reach them. OneDoorAI's images are pinned by version tag (`1.1.7`) and the
   third-party images by digest, so a mirror must serve the same tags and digests, and pointing the Compose file at a
   mirror is a change you own.
 
@@ -130,9 +134,13 @@ machine.
 ### 1. Get the release
 
 ```bash
-sudo mkdir -p /opt/onedoorai && sudo chown "$USER" /opt/onedoorai          # if /opt is not yours to write
-git clone --branch v1.1.6 https://github.com/fluxorsoft/onedoorai /opt/onedoorai && cd /opt/onedoorai/open
+sudo mkdir -p /opt/onedoorai /opt/settings-repo && sudo chown "$USER": /opt/onedoorai /opt/settings-repo
+git clone --branch v1.1.7 https://github.com/fluxorsoft/onedoorai /opt/onedoorai && cd /opt/onedoorai/open
 ```
+
+The first line makes the two folders yours before you clone. Cloned with `sudo`, they would be root's, and git refuses
+to work in a repository another user owns ("dubious ownership"). Clone your settings repository into
+`/opt/settings-repo` the same way, as yourself.
 
 ### 2. Run `setup.sh`
 
@@ -172,11 +180,11 @@ with a free key ([models](models.md)).
 ### 4. Settings and the door's config
 
 Your settings repository is a copy of `settings/open-example`: every team says `cloud: vm`, and the catalogue chooses
-the open adapters ([settings](settings.md)):
+the open adapters, including its model provider and identity ([settings](settings.md)):
 
 ```yaml
 schema: 3
-adapters: {guardrail: rules, cost_sink: postgres, evidence_store: s3, key_store: files}
+adapters: {model_provider: ollama, guardrail: rules, identity: oidc, cost_sink: postgres, evidence_store: s3, key_store: files}
 ```
 
 Point `open/.env` at it, choose the door with `COMPOSE_PROFILES`, then let `clouds/vm` write the door's config:
@@ -289,21 +297,33 @@ If your clone is not in `/opt/onedoorai`, set `WorkingDirectory` in `onedoorai-j
 first. The jobs' lines go to the journal (`journalctl -u onedoorai-jobs`): alert on `"level": "100"` and on a failed
 unit. The eval gate and the retirement re-test run when the settings change ([running it](running.md#the-jobs)).
 
-After a settings change: `terraform -chdir=clouds/vm apply`, then restart the doors so they read the new config, then
-the key step. `docker compose up -d` alone does not restart them: the config is a mounted file, and Compose only
-recreates a container whose own settings changed (1.1.5's pages said `docker compose up -d` here; fixed in 1.1.6):
+After a settings change: stop the doors, apply `clouds/vm`, start them, then the key step. The doors read the config
+only at start, and `docker compose up -d` alone does not restart them: the config is a mounted file, and Compose only
+recreates a container whose own settings changed (1.1.5's pages said `docker compose up -d` here; fixed in 1.1.6).
+Stop them first because the apply replaces the generated files (delete, then write), and a door restarting in that
+moment finds its file missing. Since 1.1.7 such a door stops with "bind source path does not exist" and starts on its
+next start; before 1.1.7, Docker put an empty root-owned directory where the file was, and the apply then failed.
 
 ```bash
-docker compose restart door-admin door        # and door-classifier, door-gpu or door-developer, whichever you run
-docker compose restart keydesk                # if you run the key desk: it reads its members at start
+docker compose stop door-admin door door-classifier door-gpu door-developer keydesk     # whichever you run
+terraform -chdir=../clouds/vm apply -var settings_dir=/opt/settings-repo/settings
+docker compose up -d                          # the doors (and the key desk, which reads its members at start)
 ```
+
+When a team gains a model or a fallback, its existing keys do not have it: set `keys_follow_team: true` in the
+catalogue, or rotate the keys ([models](models.md#failover)).
 
 ### 12. Upgrades and backups
 
-- **Upgrades.** Pull the new release's images: in `open/compose.yaml`, OneDoorAI's own images are pinned by version
-  tag and the third-party images by digest, so a new release's Compose file names its images. Apply `clouds/vm`
-  again, then `docker compose up -d` (the new image tags recreate the doors, so they read the new config) and the key
-  step. LiteLLM's database schema is migrated by the admin service on start.
+- **Upgrades.** Back up first (below). Pull the new release's images: in `open/compose.yaml`, OneDoorAI's own images
+  are pinned by version tag and the third-party images by digest, so a new release's Compose file names its images.
+  Stop the doors, apply `clouds/vm` again, then `docker compose up -d` (the new image tags recreate the doors, so they
+  read the new config) and the key step. LiteLLM's database schema is migrated by the admin service on start. From
+  1.1.6 to 1.1.7 (measured live on 4 December 2026): about a minute, every key and usage record kept, and no database
+  migration, as LiteLLM is unchanged.
+- **While PostgreSQL is down** the doors keep answering (a database never fails a call), but the usage records of those
+  calls are not written, and are not retried when it returns: the door logs `llm cost sink failed` and keeps the
+  record's line in its own log. Plan database restarts for a quiet moment.
 - **Back up**:
     - the PostgreSQL volume (`pg_dump` the `litellm` and `usage` databases);
     - `open/.env`, `open/secrets/` and `open/keys/` (a lost key store means new keys for every team);

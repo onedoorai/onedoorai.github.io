@@ -117,7 +117,7 @@ sets (`safety:`) are Model Armor's and do not change the open layers.
 
 | What | Where | Needs |
 |---|---|---|
-| The rule check, the normaliser, Presidio's decisions, the classifier's rules (windows, readings, self-test, fail closed), what a classifier reads | [tests/test_guardrails.py](https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/tests/test_guardrails.py) | nothing (pretend engines) |
+| The rule check, the normaliser, Presidio's decisions, the classifier's rules (windows, readings, self-test, fail closed), what a classifier reads | [tests/test_guardrails.py](https://github.com/fluxorsoft/onedoorai/blob/v1.1.7/tests/test_guardrails.py) | nothing (pretend engines) |
 | The bridge inside LiteLLM's hooks, held streams, refusals, 503, the usage record | `gateways/litellm/gateway/tests/test_doorguard.py` | LiteLLM |
 | The layers with their real models | `tests/test_guardrail_models.py` | `ONEDOORAI_TEST_MODELS=1`, the models (see the file) |
 | The open door image, end to end | `gateways/litellm/open/tests/test_open_door.py` | the door image (CI) |

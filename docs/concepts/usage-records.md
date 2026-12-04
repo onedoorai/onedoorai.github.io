@@ -45,7 +45,7 @@ Every record says where its `cost_usd` came from, in `cost_source`:
 | null | no model was called (refused at the key or before the call) |
 
 A derived price is set in the catalogue ([your own vLLM](../open-edition/own-models.md#cost)). The dashboard does not
-show `cost_source` in 1.1.6: its costs add up every source alike, so read `cost_source` in the records themselves.
+show `cost_source` in 1.1.7: its costs add up every source alike, so read `cost_source` in the records themselves.
 
 ## Every call, also the failed ones
 

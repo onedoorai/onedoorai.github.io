@@ -13,5 +13,5 @@ description: "The contract, the settings, the Python package and images, licence
 | [Licences](licences.md) | OneDoorAI's licence and those of what it runs |
 | [How OneDoorAI is released](releasing.md) | the private dev repository, CI, the live test, the levels, and what `publish.yml` publishes |
 
-This site describes OneDoorAI **1.1.6**. The source of truth is the repository at its tag,
-[fluxorsoft/onedoorai at v1.1.6](https://github.com/fluxorsoft/onedoorai/tree/v1.1.6).
+This site describes OneDoorAI **1.1.7**. The source of truth is the repository at its tag,
+[fluxorsoft/onedoorai at v1.1.7](https://github.com/fluxorsoft/onedoorai/tree/v1.1.7).

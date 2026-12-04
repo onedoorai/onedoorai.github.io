@@ -36,12 +36,12 @@ run failing or finding changes; gateway 5xx; the database down. Each switch belo
 
 Most of what follows is a switch in the platform's settings (`settings/platform.json` in an onboarding repository, or
 `PLATFORM_TFVARS`), off unless set. The names are the variables in
-[clouds/gcp/platform/variables.tf](https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/clouds/gcp/platform/variables.tf).
+[clouds/gcp/platform/variables.tf](https://github.com/fluxorsoft/onedoorai/blob/v1.1.7/clouds/gcp/platform/variables.tf).
 
 ## The onboarding repository
 
 The gateway's code and an organisation's settings live apart. Make a **private** repository from
-[onboarding/](https://github.com/fluxorsoft/onedoorai/tree/v1.1.6/onboarding): it pins a gateway release, holds the catalogue, the platform's settings and one file per
+[onboarding/](https://github.com/fluxorsoft/onedoorai/tree/v1.1.7/onboarding): it pins a gateway release, holds the catalogue, the platform's settings and one file per
 team, and runs the gateway's own deploy workflow at that release. Its workflows:
 
 | Workflow | When | Does |
@@ -60,14 +60,14 @@ walks through it.
 
 ## Upgrading LiteLLM: the lane
 
-Put a new digest in [gateways/litellm/LITELLM_IMAGE](https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/gateways/litellm/LITELLM_IMAGE) and run the deploy workflow with
+Put a new digest in [gateways/litellm/LITELLM_IMAGE](https://github.com/fluxorsoft/onedoorai/blob/v1.1.7/gateways/litellm/LITELLM_IMAGE) and run the deploy workflow with
 `upgrade`. The migration and the admin service take the new image, then one region's gateway (the first region that is not
 the primary one). The runner checks that LiteLLM still accepts the way keys are made (`MODE=probe`), applies the settings,
 and the teams served there run their checks. Only then does every region move, and every team's checks run. A failure
 stops the lane with the other regions untouched. While both images run, the second region costs one more instance.
 
 Before an upgrade, read what changed in LiteLLM's Model Armor guardrail, and put the same version in
-[gateways/litellm/config](https://github.com/fluxorsoft/onedoorai/blob/v1.1.6/gateways/litellm/config/main.tf). The
+[gateways/litellm/config](https://github.com/fluxorsoft/onedoorai/blob/v1.1.7/gateways/litellm/config/main.tf). The
 image's signature is verified, the migration runs first, and an unready revision gets no traffic. Pin digests of the LTS
 line, and let a release age about a week unless it fixes a security fault: on 21 October 2026 LiteLLM's `latest` and
 `main-stable` tags briefly carried malware. Roll back by reverting the commit, if the migration allows it: take a
