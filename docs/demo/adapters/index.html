@@ -22,7 +22,7 @@
   <div class="bar">
     <a class="brand" href="/demo/"><img class="mark" src="/demo/static/door.svg" width="28" height="28" alt="OneDoorAI logo, a lit open door"><span class="brand-text">OneDoorAI dashboard</span></a>
     <button id="menu" class="menu" type="button" aria-expanded="false" aria-controls="links" aria-label="Open the menu"><span class="burger" aria-hidden="true"></span><span class="menu-word">Menu</span></button>
-    <p class="who"><span>signed in as visitor@example.com</span> <span class="sep" aria-hidden="true">·</span> <span class="ro">read-only</span> <span class="sep" aria-hidden="true">·</span> <span>onedoorai 1.1.5</span></p>
+    <p class="who"><span>signed in as visitor@example.com</span> <span class="sep" aria-hidden="true">·</span> <span class="ro">read-only</span> <span class="sep" aria-hidden="true">·</span> <span>onedoorai 1.1.7</span></p>
   </div>
   <nav id="links" class="links" aria-label="Dashboard pages"><a href="/demo/">Catalogue</a><a href="/demo/runs/">Eval runs</a><a href="/demo/approvals/">Approvals</a><a href="/demo/guardrails/">Guardrails</a><a href="/demo/quality/">Quality per pound</a><a href="/demo/retirements/">Retirement watch</a><a href="/demo/adapters/" class="here" aria-current="page">Adapters</a><a href="/demo/help/">Help</a></nav>
 </header>
@@ -39,13 +39,13 @@
 <h2 id="kind-model_provider">Model provider <span class="mute mono">model_provider</span></h2>
 <div class="scroll"><table><tr><th>Adapter</th><th>Cloud</th><th>Level <a class="help" href="/demo/help/#term-levels" aria-label="Help: adapter levels" title="Help: adapter levels">?</a></th><th>Last live pass</th><th>Chosen here</th></tr>
 <tr><td><code>gemini</code></td><td><span class="chip">any</span></td><td><span class="tag certified">certified</span></td>
-<td>1.1.6 (2026-12-03), global</td>
+<td>1.1.7 (2026-12-04), europe-west2</td>
 <td></td></tr><tr><td><code>ollama</code></td><td><span class="chip">any</span></td><td><span class="tag certified">certified</span></td>
-<td>1.1.6 (2026-12-03), europe-west2</td>
-<td></td></tr><tr><td><code>vertex</code></td><td><span class="chip" data-cloud="gcp">gcp</span></td><td><span class="tag certified">certified</span></td>
+<td>1.1.7 (2026-12-04), europe-west2</td>
+<td></td></tr><tr><td><code>vertex</code></td><td><span class="chip" data-cloud="gcp">gcp</span></td><td><span class="tag tested">tested</span></td>
 <td>1.1.6 (2026-12-03), eu</td>
 <td><span class="tag neutral">chosen</span></td></tr><tr><td><code>vllm</code></td><td><span class="chip">any</span></td><td><span class="tag certified">certified</span></td>
-<td>1.1.6 (2026-12-03), europe-west1 and europe-west2, against vllm-0.34.0-cpu</td>
+<td>1.1.7 (2026-12-04), europe-west2</td>
 <td></td></tr>
 </table></div>
 <p class="mute">Installed with this dashboard: <code>gemini</code> <span class="chip">any</span>, <code>ollama</code> <span class="chip">any</span>, <code>vertex</code> <span class="chip" data-cloud="gcp">gcp</span>, <code>vllm</code> <span class="chip">any</span></p>
@@ -56,13 +56,13 @@
 <h2 id="kind-guardrail">Guardrail <span class="mute mono">guardrail</span></h2>
 <div class="scroll"><table><tr><th>Adapter</th><th>Cloud</th><th>Level <a class="help" href="/demo/help/#term-levels" aria-label="Help: adapter levels" title="Help: adapter levels">?</a></th><th>Last live pass</th><th>Chosen here</th></tr>
 <tr><td><code>classifier</code></td><td><span class="chip">any</span></td><td><span class="tag certified">certified</span></td>
-<td>1.1.6 (2026-12-03), europe-west2</td>
-<td></td></tr><tr><td><code>model-armor</code></td><td><span class="chip" data-cloud="gcp">gcp</span></td><td><span class="tag certified">certified</span></td>
+<td>1.1.7 (2026-12-04), europe-west2</td>
+<td></td></tr><tr><td><code>model-armor</code></td><td><span class="chip" data-cloud="gcp">gcp</span></td><td><span class="tag tested">tested</span></td>
 <td>1.1.6 (2026-12-03), europe-west1</td>
 <td><span class="tag neutral">chosen</span></td></tr><tr><td><code>presidio</code></td><td><span class="chip">any</span></td><td><span class="tag certified">certified</span></td>
-<td>1.1.6 (2026-12-03), europe-west2</td>
+<td>1.1.7 (2026-12-04), europe-west2</td>
 <td></td></tr><tr><td><code>rules</code></td><td><span class="chip">any</span></td><td><span class="tag certified">certified</span></td>
-<td>1.1.6 (2026-12-03), europe-west2</td>
+<td>1.1.7 (2026-12-04), europe-west2</td>
 <td></td></tr>
 </table></div>
 <p class="mute">Installed with this dashboard: <code>classifier</code> <span class="chip">any</span>, <code>model-armor</code> <span class="chip" data-cloud="gcp">gcp</span>, <code>presidio</code> <span class="chip">any</span>, <code>rules</code> <span class="chip">any</span></p>
@@ -72,10 +72,10 @@
 <section class="card" aria-labelledby="kind-identity">
 <h2 id="kind-identity">Identity (sign-in) <span class="mute mono">identity</span></h2>
 <div class="scroll"><table><tr><th>Adapter</th><th>Cloud</th><th>Level <a class="help" href="/demo/help/#term-levels" aria-label="Help: adapter levels" title="Help: adapter levels">?</a></th><th>Last live pass</th><th>Chosen here</th></tr>
-<tr><td><code>google</code></td><td><span class="chip" data-cloud="gcp">gcp</span></td><td><span class="tag certified">certified</span></td>
+<tr><td><code>google</code></td><td><span class="chip" data-cloud="gcp">gcp</span></td><td><span class="tag tested">tested</span></td>
 <td>1.1.6 (2026-12-03), europe-west1</td>
 <td><span class="tag neutral">chosen</span></td></tr><tr><td><code>oidc</code></td><td><span class="chip">any</span></td><td><span class="tag certified">certified</span></td>
-<td>1.1.6 (2026-12-03), europe-west1 and europe-west2, against keycloak-26.4.7</td>
+<td>1.1.7 (2026-12-04), local</td>
 <td></td></tr>
 </table></div>
 <p class="mute">Installed with this dashboard: <code>google</code> <span class="chip" data-cloud="gcp">gcp</span>, <code>oidc</code> <span class="chip">any</span></p>
@@ -85,10 +85,10 @@
 <section class="card" aria-labelledby="kind-cost_sink">
 <h2 id="kind-cost_sink">Cost records <span class="mute mono">cost_sink</span></h2>
 <div class="scroll"><table><tr><th>Adapter</th><th>Cloud</th><th>Level <a class="help" href="/demo/help/#term-levels" aria-label="Help: adapter levels" title="Help: adapter levels">?</a></th><th>Last live pass</th><th>Chosen here</th></tr>
-<tr><td><code>bigquery</code></td><td><span class="chip" data-cloud="gcp">gcp</span></td><td><span class="tag certified">certified</span></td>
+<tr><td><code>bigquery</code></td><td><span class="chip" data-cloud="gcp">gcp</span></td><td><span class="tag tested">tested</span></td>
 <td>1.1.6 (2026-12-03), europe-west1</td>
 <td><span class="tag neutral">chosen</span></td></tr><tr><td><code>postgres</code></td><td><span class="chip">any</span></td><td><span class="tag certified">certified</span></td>
-<td>1.1.6 (2026-12-03), europe-west2</td>
+<td>1.1.7 (2026-12-04), europe-west2</td>
 <td></td></tr>
 </table></div>
 <p class="mute">Installed with this dashboard: <code>bigquery</code> <span class="chip" data-cloud="gcp">gcp</span>, <code>postgres</code> <span class="chip">any</span></p>
@@ -99,11 +99,11 @@
 <h2 id="kind-evidence_store">Evidence store <span class="mute mono">evidence_store</span></h2>
 <div class="scroll"><table><tr><th>Adapter</th><th>Cloud</th><th>Level <a class="help" href="/demo/help/#term-levels" aria-label="Help: adapter levels" title="Help: adapter levels">?</a></th><th>Last live pass</th><th>Chosen here</th></tr>
 <tr><td><code>files</code></td><td><span class="chip">any</span></td><td><span class="tag certified">certified</span></td>
-<td>1.1.6 (2026-12-03), europe-west2</td>
-<td></td></tr><tr><td><code>gcs</code></td><td><span class="chip" data-cloud="gcp">gcp</span></td><td><span class="tag certified">certified</span></td>
+<td>1.1.7 (2026-12-04), europe-west2</td>
+<td></td></tr><tr><td><code>gcs</code></td><td><span class="chip" data-cloud="gcp">gcp</span></td><td><span class="tag tested">tested</span></td>
 <td>1.1.6 (2026-12-03), europe-west1</td>
 <td><span class="tag neutral">chosen</span></td></tr><tr><td><code>s3</code></td><td><span class="chip">any</span></td><td><span class="tag certified">certified</span></td>
-<td>1.1.6 (2026-12-03), europe-west2</td>
+<td>1.1.7 (2026-12-04), eu</td>
 <td></td></tr>
 </table></div>
 <p class="mute">Installed with this dashboard: <code>files</code> <span class="chip">any</span>, <code>gcs</code> <span class="chip" data-cloud="gcp">gcp</span>, <code>s3</code> <span class="chip">any</span></p>
@@ -114,7 +114,7 @@
 <h2 id="kind-key_store">Key store <span class="mute mono">key_store</span></h2>
 <div class="scroll"><table><tr><th>Adapter</th><th>Cloud</th><th>Level <a class="help" href="/demo/help/#term-levels" aria-label="Help: adapter levels" title="Help: adapter levels">?</a></th><th>Last live pass</th><th>Chosen here</th></tr>
 <tr><td><code>files</code></td><td><span class="chip">any</span></td><td><span class="tag certified">certified</span></td>
-<td>1.1.6 (2026-12-03), europe-west2</td>
+<td>1.1.7 (2026-12-04), europe-west2</td>
 <td></td></tr><tr><td><code>secret-manager</code></td><td><span class="chip" data-cloud="gcp">gcp</span></td><td><span class="tag community">community</span></td>
 <td><span class="mute">none</span></td>
 <td><span class="tag neutral">chosen</span></td></tr>

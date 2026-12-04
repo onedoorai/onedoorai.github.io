@@ -1,7 +1,7 @@
 """Build the static OneDoorAI dashboard demo in docs/demo/ from a released OneDoorAI tag, with made-up data only.
 
-    git clone --depth 1 --branch v1.1.5 https://github.com/fluxorsoft/onedoorai.git ../onedoorai-src
-    python -m venv .demovenv && .demovenv/bin/pip install "onedoorai[dashboard,inspect]==1.1.5" "inspect-ai==0.3.292"
+    git clone --depth 1 --branch v1.1.7 https://github.com/fluxorsoft/onedoorai.git ../onedoorai-src
+    python -m venv .demovenv && .demovenv/bin/pip install "onedoorai[dashboard,inspect]==1.1.7" "inspect-ai==0.3.294"
     .demovenv/bin/python scripts/build_demo.py --src ../onedoorai-src
 
 What it does: it runs the released dashboard on 127.0.0.1 against the release's own demo fixture (tests/dashboard_fixture.py:
@@ -110,7 +110,7 @@ def runs(fx, store, day):
         doc = {"format": 1, "uri": store.uri(k["folder"], run_id, "evidence.json"), "subject": k["subject"], "alias": k["alias"],
                "model": k["model"], "provider_model": f"vertex/{k['model']}", "door": "https://llm.internal.example.com/v1",
                "settings_digest": "sha256:" + "5e" * 32, "suite_digest": "sha256:" + "d7" * 32, "commit": fx.COMMIT,
-               "gateway_version": "1.1.5", "litellm_version": "1.110.3", "inspect_version": "0.3.292",
+               "gateway_version": "1.1.7", "litellm_version": "1.110.3", "inspect_version": "0.3.294",
                "guardrail": {"adapter": "model-armor", "rule_set": "strict"}, "judge": fx.JUDGE,
                "keys": {"model": k["key"], "judge": "evals_judge"}, "evaluation_type": k["type"], "trigger": k["trigger"],
                "run_id": run_id, "previous_summary": None, "when": when.isoformat(), "status": status,
@@ -335,7 +335,7 @@ def build(data, base, subjects, clouds):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--src", required=True, type=Path, help="a checkout of fluxorsoft/onedoorai at the released tag")
-    ap.add_argument("--today", type=datetime.date.fromisoformat, default=datetime.date(2026, 12, 2))
+    ap.add_argument("--today", type=datetime.date.fromisoformat, default=datetime.date(2026, 12, 4))
     ap.add_argument("--port", type=int, default=8771)
     a = ap.parse_args(argv)
     import onedoorai
