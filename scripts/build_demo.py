@@ -56,12 +56,34 @@ def make_data(src, today, work):
     store = fx.gcs_store()
     made, rows = runs(fx, store, day), []
     rows = usage(fx, made, day)
+    evidence_pull_request(fx, settings, store, made, day)
     from onedoorai.dashboard.data import Data
 
     noon = datetime.datetime.combine(today, datetime.time(12, 0), tzinfo=UTC)
     data = Data(settings, store=store, sink=fx.postgres(rows), adapters_dir=src / "adapters", cache_dir=work / "cache",
                 now=lambda: noon, ttl=3600)
     return data, made
+
+
+
+def evidence_pull_request(fx, settings, store, made, day):
+    """The gate bot's pull request for gemini-3.8-flash's passing qualification, merged two hours after the run: its
+    summary is in the settings, so Approvals shows the pass and the model waits for an approver (the catalogue still
+    says candidate; approving it is a person's pull request, not shown)."""
+    run = [m for m in made if m["kind"]["subject"] == "gemini-3.8-flash" and not m["error"]][-1]
+    k, when, run_id = run["kind"], run["when"], run["run_id"]
+    model_doc = json.loads(store.get(store.uri(k["folder"], run_id, "evidence.json")))
+    assert model_doc["status"] == "passed", model_doc["status"]
+    template = json.loads((settings / "evidence" / "gemini-3.5-flash" / "20261119T100000Z.json").read_text(encoding="utf-8"))
+    name = f"{when.strftime('%Y-%m-%dT%H-%M-%S')}_{k['task'].replace('/', '-').replace('.py', '')}_{run['eval_id']}.eval"
+    summary = {**template, "subject": k["subject"], "model": k["model"], "provider_model": f"vertex/{k['model']}",
+               "run_id": run_id, "when": when.isoformat(), "evidence": store.uri(k["folder"], run_id, "evidence.json"),
+               "logs": [{"uri": store.uri(k["folder"], run_id, name), "sha256": "0" * 64}], "gateway_version": "1.1.7"}
+    folder = settings / "evidence" / k["subject"]
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{when.strftime('%Y%m%dT%H%M%SZ')}.json").write_text(json.dumps(summary, indent=2) + chr(10), encoding="utf-8")
+    fx.git(settings.parent, "add", "-A")
+    fx.git(settings.parent, "commit", "-q", "-m", f"Evidence for {k['subject']} (#14)", when=when + datetime.timedelta(hours=2))
 
 
 # The demo's runs, oldest first: (days ago, hour, kind index in the fixture's KINDS, scores or None for the kind's own,
