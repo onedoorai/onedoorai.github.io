@@ -43,6 +43,12 @@ theme:
     - search.suggest
     - content.code.copy
 
+plugins:
+  - search
+  - glightbox:                  # click an image to open it full size, then zoom and drag
+      zoomable: true
+      draggable: true
+      skip_classes: [no-zoom]
 extra_css:
   - assets/extra.css
 
