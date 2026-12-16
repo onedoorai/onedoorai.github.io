@@ -12,12 +12,12 @@ There are six kinds:
 
 | Kind | What it does | Built in |
 |---|---|---|
-| `model_provider` | where models run: deployment rows, place rules, prices from the catalogue | `vertex` (Gemini on Vertex AI); `gemini` (the Gemini API) and `ollama` (local models), since 1.1.5; `vllm` (your own vLLM), since 1.1.6 |
-| `guardrail` | checks every message and every answer, or refuses the call | `model-armor` (Model Armor); `rules`, `presidio` and `classifier` (the open guardrail), since 1.1.5 |
+| `model_provider` | where models run: deployment rows, place rules, prices from the catalogue | `vertex` (Gemini on Vertex AI); `gemini` (the Gemini API) and `ollama` (local models), since 1.1.5; `vllm` (your own vLLM), since 1.1.6; `bedrock` (Amazon Bedrock, the AWS edition) |
+| `guardrail` | checks every message and every answer, or refuses the call | `model-armor` (Model Armor); `rules`, `presidio` and `classifier` (the open guardrail), since 1.1.5; `bedrock-guardrails` (Amazon Bedrock Guardrails, the AWS edition) |
 | `identity` | verifies signed identities: agents, the runner, pages behind a proxy | `google` (Google ID tokens and IAP assertions); `oidc` (any OpenID Connect provider's signed tokens), since 1.1.6 |
 | `cost_sink` | where usage records go, and how they are read back | `bigquery` (through Cloud Logging); `postgres` (PostgreSQL, any machine) |
-| `evidence_store` | write-once storage for evaluation evidence | `gcs` (Cloud Storage with a retention policy); `files` (a folder, any machine); `s3` (S3-compatible storage with conditional writes), since 1.1.5 |
-| `key_store` (since 1.1.5) | where the key step writes each key's value, and the eval gate reads eval keys | `secret-manager` (Secret Manager, the default); `files` (a folder, the open edition) |
+| `evidence_store` | write-once storage for evaluation evidence | `gcs` (Cloud Storage with a retention policy); `files` (a folder, any machine); `s3` (S3-compatible storage with conditional writes), since 1.1.5, and Amazon S3 with Object Lock on the AWS edition |
+| `key_store` (since 1.1.5) | where the key step writes each key's value, and the eval gate reads eval keys | `secret-manager` (Secret Manager, the default); `files` (a folder, the open edition); `aws-secrets-manager` (AWS Secrets Manager, the AWS edition) |
 
 Each kind is found through a Python entry point group, `onedoorai.<kind>`, so another package can add an adapter
 without a change to OneDoorAI. The interface is `onedoorai.core.adapters`.

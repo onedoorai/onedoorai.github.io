@@ -111,6 +111,10 @@ nav:
       - "Workflows: how they run": google-cloud/workflows.md
       - Cost reports: google-cloud/cost-reports.md
       - Security and testing: google-cloud/security.md
+  - AWS edition:
+      - aws/index.md
+      - Deploy: aws/deploy.md
+      - Security and testing: aws/security.md
   - Open edition:
       - open-edition/index.md
       - Install anywhere: open-edition/install.md

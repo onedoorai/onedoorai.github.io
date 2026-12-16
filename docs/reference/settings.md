@@ -11,7 +11,7 @@ Three kinds of file hold an organisation's settings, usually in its [onboarding 
 |---|---|---|
 | `settings/catalogue.yaml` | the platform team, with security | approved models and places, residency rules, limits, and the shared rule sets |
 | `settings/teams/<team>.yaml` | the platform team; the team's owner approves | one team: its project, models, budget, limits, keys, people, agents and tools |
-| `settings/platform.json` | the platform team | the Google Cloud edition's switches (or `PLATFORM_TFVARS`) |
+| `settings/platform.json` | the platform team | the Google Cloud edition's switches (or `PLATFORM_TFVARS`); on AWS, `platform.tfvars` ([deploy on AWS](../aws/deploy.md#2-settings)) |
 
 The [open edition](../open-edition/settings.md) reads the same catalogue and team files (every team with `cloud: vm`);
 its own switches are environment settings in `open/.env`.
@@ -46,7 +46,7 @@ Every rule is checked by the plan on every pull request. The rules themselves ar
 
 | Field | Meaning | Read |
 |---|---|---|
-| `cloud` | `vm` for a team on the open edition (since 1.1.5): no cloud project or service account | [open edition settings](../open-edition/settings.md#a-team-on-the-vm-cloud-vm) |
+| `cloud` | `vm` for a team on the open edition (since 1.1.5): no cloud project or service account; `aws` for a team on the AWS edition: its keys under `onedoorai/<team>/`, read by its app role, and Bedrock models | [open edition settings](../open-edition/settings.md#a-team-on-the-vm-cloud-vm), [deploy on AWS](../aws/deploy.md#2-settings) |
 | `owner` | who owns the team, and is told about its budget | [rules as files](../concepts/rules-as-files.md#a-team-file) |
 | `project` | where its model calls run and are billed; one team per project | [teams and keys](../concepts/teams-and-keys.md) |
 | `residency` | a residency rule from the catalogue | [rules as files](../concepts/rules-as-files.md#a-team-file) |

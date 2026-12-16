@@ -1,6 +1,6 @@
 ---
 title: "A governed LLM gateway and eval gate"
-description: "OneDoorAI: a governed LLM gateway and eval gate, built on LiteLLM and Inspect, that runs anywhere: on Google Cloud or any Linux machine with Docker. One governed door for your teams' AI models."
+description: "OneDoorAI: a governed LLM gateway and eval gate, built on LiteLLM and Inspect, that runs anywhere: on Google Cloud, on AWS or on any Linux machine with Docker. One governed door for your teams' AI models."
 hide:
   - toc
 ---
@@ -12,7 +12,7 @@ hide:
 ![Apps, agents and Inspect evaluations send every model call through OneDoorAI: the request is checked, LiteLLM routes it under the team's key, budget and limits, the model answers, the answer is checked before anyone sees it, and every call leaves a usage record; evaluation evidence is kept write-once.](assets/how-it-works.svg){ loading=lazy }
 
 <p class="od-lede">One governed door for your teams' AI models, built on <a href="https://github.com/BerriAI/litellm">LiteLLM</a>
-and <a href="https://inspect.aisi.org.uk/">Inspect</a>, on Google Cloud or any Linux machine with Docker. OneDoorAI gives
+and <a href="https://inspect.aisi.org.uk/">Inspect</a>, on Google Cloud, AWS or any Linux machine with Docker. OneDoorAI gives
 every team in an organisation one private address for calling language models. A central team decides, in files that are reviewed like code, which teams may use which models, where the calls run and
 who pays, what each team may spend, and what happens when a place is down. Every question and every answer is checked,
 every call leaves a usage record, and new models pass an eval gate: they are approved on evidence from Inspect
@@ -58,8 +58,8 @@ OneDoorAI is two things a central team needs, built on two open-source engines:
   same door: the gate that approves a model on evidence stored write-once, the guardrail scorecard, and the re-test when
   a model retires.
 
-It does not replace LiteLLM or Inspect: it is the platform a central team puts around them. It runs on Google Cloud, or
-on any Linux machine with Docker: a VM in any cloud, servers on your own premises, a workstation.
+It does not replace LiteLLM or Inspect: it is the platform a central team puts around them. It runs on Google Cloud, on AWS,
+or on any Linux machine with Docker: a VM in any cloud, servers on your own premises, a workstation.
 
 OneDoorAI is not affiliated with BerriAI, Google or the UK AI Security Institute.
 
@@ -108,9 +108,9 @@ OneDoorAI is not affiliated with BerriAI, Google or the UK AI Security Institute
 
     ---
 
-    The open edition runs on any Linux machine with Docker Compose, with no cloud project: the same settings and rules,
-    an open-source guardrail on every question and answer, and write-once evidence in S3-compatible storage.
-    [Install it](open-edition/install.md)
+    The same settings and rules on Google Cloud, on AWS with Amazon Bedrock, or on any Linux machine with Docker
+    Compose and no cloud project, with a guardrail on every question and answer and write-once evidence.
+    [The AWS edition](aws/index.md) · [Install anywhere](open-edition/install.md)
 
 -   **Agents and people, by OIDC**
 
@@ -147,13 +147,18 @@ OneDoorAI is not affiliated with BerriAI, Google or the UK AI Security Institute
 
 ## What is in the release
 
-OneDoorAI 1.1.7 has two editions, from the same settings files and the same rules. Google Cloud is the most complete;
-the open edition runs anywhere else:
+OneDoorAI has three editions, from the same settings files and the same rules. Google Cloud is the most complete;
+AWS runs the same door on AWS's own services; the open edition runs anywhere else:
 
 - **[Google Cloud](google-cloud/index.md)**: LiteLLM on Cloud Run in two regions behind one private address, Gemini on
   Vertex AI in each team's own project, Model Armor on every message and every answer, keys in Secret Manager, the
   usage record in BigQuery, the dashboard behind Identity-Aware Proxy, and delivery by GitHub Actions with no stored
   passwords.
+- **[AWS](aws/index.md)** (new): LiteLLM on ECS Fargate in two zones behind one private HTTPS address, Amazon Bedrock
+  models through the door's own role with no key anywhere, the open guardrail with Amazon Bedrock Guardrails when you
+  choose it, keys in Secrets Manager, usage records in PostgreSQL, write-once evidence and admin records in S3 with
+  Object Lock, no internet route, and delivery by GitHub Actions with no stored keys. It was tested live in Europe
+  (Stockholm) end to end ([security and testing](aws/security.md)).
 - **[Open](open-edition/index.md)** (new in 1.1.5): any Linux machine with Docker Compose, and no cloud project: a VM
   in any cloud, an on-premises or bare-metal server, a workstation, or a machine with an NVIDIA GPU. The door
   checks every question and answer with the open guardrail (a rule check and Presidio, plus a prompt-injection
@@ -170,7 +175,7 @@ behind the door too ([your own vLLM](open-edition/own-models.md)), and every usa
 1.1.7 is a release of fixes, found by running the open edition end to end; nothing new to switch on
 ([releases](releases.md)).
 
-The read-only [dashboard](dashboard/index.md) runs with either. [The contract](reference/contract.md) says what any
+The read-only [dashboard](dashboard/index.md) runs with the Google Cloud and open editions. [The contract](reference/contract.md) says what any
 edition must provide.
 
 You can try the door on your own machine first, with no cloud account and no cost:
