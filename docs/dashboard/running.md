@@ -1,6 +1,6 @@
 ---
 title: "Sign-in and running it"
-description: "How people sign in to the OneDoorAI dashboard, and how to run it on your machine, in Compose and on Google Cloud."
+description: "How people sign in to the OneDoorAI dashboard, and how to run it on your machine, in Compose, on Google Cloud and on AWS."
 ---
 
 # Sign-in and running it
@@ -91,6 +91,12 @@ gateway project, which the deploy needs to let `members` through. Then open `htt
 the network. A person who is not in `members` gets IAP's refusal.
 
 If the primary region is down, the dashboard is down with it; the doors are not affected.
+
+## On AWS
+
+Platform setting `dashboard`, off by default. AWS has no Identity-Aware Proxy, so the dashboard sits behind
+oauth2-proxy (`proxy` sign-in) and your own identity provider, with one NAT gateway for the proxy only.
+[The dashboard on AWS](../aws/dashboard.md) has the settings, what it makes and costs, and the live test.
 
 ### The first request to a fresh instance
 

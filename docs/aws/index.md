@@ -21,11 +21,14 @@ delivers it, and the settings files are the same as on the other editions, with 
 - **Guardrails on every message and answer**, streamed or not. The open guards (a rule check and Presidio) by default,
   and [Amazon Bedrock Guardrails](https://aws.amazon.com/bedrock/guardrails/) when you choose it.
 - **No way round it.** No internet gateway and no NAT: the door reaches Bedrock, Secrets Manager, logs and images
-  through VPC endpoints only.
+  through VPC endpoints only. (With the dashboard on, only its sign-in proxy gets a way out, to your identity
+  provider.)
 - **Cost by team**, in LiteLLM and in a usage record per call in PostgreSQL, without storing prompts or answers.
 - **Write-once records.** The eval gate's evidence and the daily admin record go to S3 buckets with Object Lock.
 - **Keyless delivery** from GitHub Actions: a deploy role that only your repository's `gateway` environment may take.
 - **Checks on a schedule**: the drift check, budget levels and the admin record, started by EventBridge Scheduler.
+- **The OneDoorAI dashboard**, off until turned on: read-only, behind oauth2-proxy and your own identity provider
+  ([the dashboard on AWS](dashboard.md)).
 
 ## What each part of AWS does
 
@@ -42,6 +45,7 @@ delivers it, and the settings files are the same as on the other editions, with 
 | Starts the checks on time | EventBridge Scheduler |
 | Raises alarms (errors, an unhealthy door copy, database storage, a team at 80% of its budget) | CloudWatch, SNS |
 | Delivers without stored passwords | GitHub Actions with OIDC |
+| Signs people in to the dashboard, when chosen | oauth2-proxy with your identity provider (OIDC), one NAT gateway for it |
 
 OneDoorAI owns the door, not the roads to it. Teams' apps may run in other VPCs, accounts or regions and reach the door
 through your own networking (peering, Transit Gateway, PrivateLink). You list the address ranges allowed to call it
@@ -62,12 +66,13 @@ List prices in Europe (Stockholm), checked on 2026-12-16. While it is up, at the
 | Secrets Manager | $0.40 per secret per month | 6 platform secrets and one per team key |
 | Models | Amazon Nova Micro $0.038 / $0.152, Nova Lite $0.065 / $0.26 per million input / output tokens | pennies for a test |
 
-There is no licence fee: OneDoorAI is Apache-2.0. Tear a test platform down the same day.
+The dashboard, when on, adds about US$0.10 an hour ([its costs](dashboard.md#what-it-costs)). There is no licence fee:
+OneDoorAI is Apache-2.0. Tear a test platform down the same day.
 
 ## Know these
 
-- **One region.** The door runs in two zones of one region. There is no second region and no failover between regions,
-  as on Google Cloud.
+- **One region.** The door runs in two zones of one region. Unlike the Google Cloud edition, which runs in two regions
+  with failover, there is no second region; a whole-region outage stops the door until the region is back.
 - **There is one database.** While it is down, keys cannot be checked and calls are refused. `db_multi_az = true` keeps
   a standby copy in the other zone, at about twice the database's price.
 - **Model calls stay in the regions you allow** (`bedrock_regions`; the default lists EU regions). A cross-region
@@ -80,7 +85,6 @@ There is no licence fee: OneDoorAI is Apache-2.0. Tear a test platform down the 
 
 These run on Google Cloud (and some on the open edition), not on AWS:
 
-- The [OneDoorAI dashboard](../dashboard/index.md).
 - Agents and people signing in with their own OIDC identity, and the key desk.
 - The developers' door.
 - Cost reports in BigQuery, and keeping the words of a team's calls (capture).
@@ -89,4 +93,5 @@ These run on Google Cloud (and some on the open edition), not on AWS:
 ## Next
 
 - [Deploy](deploy.md): bootstrap, settings, one script or the GitHub workflow, and tearing down.
+- [The dashboard on AWS](dashboard.md): sign-in with your own identity provider, what it makes and costs.
 - [Security and testing](security.md): who can reach what, and what was tested live on AWS.

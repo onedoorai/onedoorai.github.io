@@ -18,6 +18,9 @@ description: "Who can reach what in the AWS edition of OneDoorAI, how keys, mode
   and LiteLLM refuses it.
 - **The admin service is reached by the runner only**, inside the network. The master key never leaves Secrets Manager
   and the tasks that need it.
+- **The dashboard, when on, is reached through its sign-in proxy only.** The proxy runs in its own subnets with one
+  NAT gateway, the only way out of the network, and no AWS permissions. The dashboard stays in the private subnets: it
+  answers the proxy only, reads usage records as the read-only user and the evidence in S3, and holds no key.
 - **The usage records' database has two roles**: the door may only add records, a reader may only read them. Records
   hold counts, names, the cost and the region, never the words.
 
@@ -55,8 +58,8 @@ with their guards, and a later deploy takes them back.
 
 ## Tested live on AWS
 
-Every claim on these pages was run on a real AWS account (Europe, Stockholm) on 2026-12-16, three times, and torn down
-after each run:
+Every claim on these pages was run on a real AWS account (Europe, Stockholm) on 2026-12-16, in four runs, and torn
+down after each run:
 
 | What | Result |
 |---|---|
@@ -70,8 +73,9 @@ after each run:
 | Schedules | the budget job started by EventBridge Scheduler on its own |
 | Drift | no changes right after every deploy |
 | The `deploy-aws` workflow | the whole deploy from GitHub with no stored keys; the account number never in the logs |
+| The dashboard | sign-in through the provider; another domain refused (403); a forged sign-in header ignored; no way round the proxy ([details](dashboard.md#tested-live-on-aws)) |
 
-The live tests found twelve problems, each fixed with a test before this was published. Terraform tests plan the
+The live tests found thirteen problems, each fixed with a test before this was published. Terraform tests plan the
 platform offline on every change, and the adapters have unit tests against pretend AWS services.
 
 The AWS adapters show as **Community** on the [adapters page](../concepts/adapters.md): levels are recorded only from

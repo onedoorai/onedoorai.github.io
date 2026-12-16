@@ -57,6 +57,7 @@ The platform's own switches go in a `platform.tfvars` file, for example:
 | `alarm_email` | none | where CloudWatch alarms are sent |
 | `db_multi_az` | false | a standby database in the other zone |
 | `github_repository` | none | the repository whose `gateway` environment may deploy (see below) |
+| `dashboard` | off | the read-only dashboard behind your identity provider ([the dashboard on AWS](dashboard.md)) |
 | `deletion_protection` | true | set false before tearing down |
 
 ## 3. Deploy
@@ -74,6 +75,8 @@ In order, and it stops at the first step that fails:
 5. applies the settings and makes the keys (`MODE=apply`);
 6. rolls the door and waits until it is healthy.
 
+With the dashboard on, add `DASHBOARD=on` (and `DASHBOARD_CLIENT_SECRET` the first time): step 1 also builds the
+dashboard and copies the sign-in proxy's image, and step 2 puts the client secret in Secrets Manager.
 `deploy.sh images`, `platform`, `tasks` and `destroy` run one part. A first deploy takes about 20 minutes, most of it
 the database and Redis.
 
@@ -118,7 +121,7 @@ Point the app's TLS at the door's certificate authority (for example `SSL_CERT_F
    repositories), also set `github_subject_prefix` to its `sub_claim_prefix`.
 3. In the repository, make an environment named `gateway` with required reviewers and only the branches that deploy.
    Give it the secret `AWS_DEPLOY_ROLE` (the output `deploy_role`) and the variables `SETTINGS_DIR`, `PLATFORM_TFVARS`
-   and `AWS_REGION`.
+   and `AWS_REGION`; for the dashboard, the variable `DASHBOARD` (`on`) and the secret `DASHBOARD_CLIENT_SECRET`.
 4. Run the `deploy-aws` workflow. It does the same steps as `deploy.sh all`. The logs mask the account number.
 
 The deploy role may apply the whole platform, as the Google Cloud edition's deployer does. Whoever can run the

@@ -114,6 +114,7 @@ nav:
   - AWS edition:
       - aws/index.md
       - Deploy: aws/deploy.md
+      - The dashboard on AWS: aws/dashboard.md
       - Security and testing: aws/security.md
   - Open edition:
       - open-edition/index.md

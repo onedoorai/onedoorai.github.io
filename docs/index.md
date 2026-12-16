@@ -175,7 +175,7 @@ behind the door too ([your own vLLM](open-edition/own-models.md)), and every usa
 1.1.7 is a release of fixes, found by running the open edition end to end; nothing new to switch on
 ([releases](releases.md)).
 
-The read-only [dashboard](dashboard/index.md) runs with the Google Cloud and open editions. [The contract](reference/contract.md) says what any
+The read-only [dashboard](dashboard/index.md) runs with all three editions. [The contract](reference/contract.md) says what any
 edition must provide.
 
 You can try the door on your own machine first, with no cloud account and no cost:
