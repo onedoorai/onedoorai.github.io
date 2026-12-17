@@ -46,7 +46,7 @@ store, write-once ([evidence](evidence.md)), and its eval keys come from the key
 - **Signed images.** The door images are signed:
 
     ```bash
-    cosign verify ghcr.io/fluxorsoft/onedoorai/door:1.1.7 \
+    cosign verify ghcr.io/fluxorsoft/onedoorai/door:1.1.8 \
       --certificate-identity-regexp '^https://github.com/fluxorsoft/onedoorai/' \
       --certificate-oidc-issuer https://token.actions.githubusercontent.com
     ```
@@ -95,7 +95,7 @@ them, the key step: about a minute, no migration), then the live suite (`live/ru
 - **OIDC**: 13 of 13 checks against Keycloak 26.4.7.
 - **Adapters**: postgres, the files evidence store, the files key store, Ollama, the Gemini API, rules, Presidio, the
   classifier, S3 (SeaweedFS and Cloudflare R2) and vLLM (vllm-openai-cpu 0.34.0) all passed, so these are Certified
-  for 1.1.7 ([levels](../concepts/adapters.md#the-levels-in-117)).
+  for 1.1.7 ([levels](../concepts/adapters.md#the-levels-in-118)).
 
 The Google Cloud adapters were not live-tested for 1.1.7, and stay Tested (1.1.6).
 

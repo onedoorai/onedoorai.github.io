@@ -15,7 +15,7 @@ release.
 
 ## In the private repository
 
-1. **A release branch** (for 1.1.7, `release-1.1.7`): every change is a commit; patch versions only.
+1. **A release branch** (for 1.1.8, `aws-edition`): every change is a commit; patch versions only.
 2. **CI on every push and pull request** (`ci.yml`), with no cloud access and pretend services. A newer push to the same
    branch replaces a run still going.
 3. **The live test**, by hand, against real services: `python live/run.py --edition google|open`. It writes
@@ -23,7 +23,7 @@ release.
    branch.
 4. **The levels**, by hand: `levels.yml` records the results files in the adapters' level files and opens a pull
    request.
-5. **Review and merge**, then the release commit and its tag (`v1.1.7`) are pushed to the public repository only.
+5. **Review and merge**, then the release commit and its tag (`v1.1.8`) are pushed to the public repository only.
 
 The publish workflow's jobs are guarded (`if: github.repository == 'fluxorsoft/onedoorai'`), so the private
 repository never publishes.
@@ -59,26 +59,35 @@ On a `v*` tag, with no cloud access:
 
 ## What you get
 
-- Signed images at `ghcr.io/fluxorsoft/onedoorai/<image>:1.1.7`, each with an attested SBOM
+- Signed images at `ghcr.io/fluxorsoft/onedoorai/<image>:1.1.8`, each with an attested SBOM
   ([images](package.md#container-images)).
-- `pip install onedoorai==1.1.7` ([the package](package.md)).
-- The reusable workflows `deploy.yml@v1.1.7` and `gate.yml@v1.1.7`, which onboarding repositories call
+- `pip install onedoorai==1.1.8` ([the package](package.md)).
+- The reusable workflows `deploy.yml@v1.1.8`, `deploy-aws.yml@v1.1.8` and `gate.yml@v1.1.8`, which onboarding repositories call
   ([workflows: how they run](../google-cloud/workflows.md)).
 
 Verify an image with cosign 3 or newer:
 
 ```bash
-cosign verify ghcr.io/fluxorsoft/onedoorai/gateway:1.1.7 \
+cosign verify ghcr.io/fluxorsoft/onedoorai/gateway:1.1.8 \
   --certificate-identity-regexp '^https://github.com/fluxorsoft/onedoorai/' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
+
+## Measured for 1.1.8
+
+Four live runs of the AWS edition in Europe (Stockholm), on 16 and 17 December 2026, each torn down after: every
+feature of the edition, including failover, the database copy, the upgrade lane and the deploy workflow
+([what was tested](../aws/security.md#tested-live-on-aws)). The live suite's AWS run made `bedrock`,
+`bedrock-guardrails`, `aws-secrets-manager`, `s3` and `postgres` Certified for 1.1.8. Every other adapter is Certified for
+1.1.8 by carrying forward its last live pass, because its code has not changed since (`levels.py carry`); a changed
+adapter would fail the check until it passed live again. `secret-manager` stays Community.
 
 ## Measured for 1.1.7
 
 The live test ran the open edition on one VM: the route of a new install on 1.1.6, the upgrade to 1.1.7 in place (about
 a minute, no database migration), then `live/run.py`. Eleven open edition adapters are Certified for 1.1.7; the Google
 Cloud adapters were not live-tested for 1.1.7 and stay Tested (1.1.6); the key store `secret-manager` stays Community
-([the levels in 1.1.7](../concepts/adapters.md#the-levels-in-117)).
+([the levels in 1.1.7](../concepts/adapters.md#the-levels-in-118)).
 
 ## Measured for 1.1.6
 

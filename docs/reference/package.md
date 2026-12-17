@@ -31,7 +31,7 @@ The `dashboard` extra requires `opentelemetry-api<1.46` (since 1.1.7): 1.46.0 br
 release the dashboard uses, and every request answered 500. The dashboard image pins 1.45.3.
 
 To install the command line with every dependency pinned by hash (the release's `requirements/cli.txt`):
-`pip install --require-hashes -r requirements/cli.txt && pip install --no-deps onedoorai==1.1.7`.
+`pip install --require-hashes -r requirements/cli.txt && pip install --no-deps onedoorai==1.1.8`.
 
 ## Commands
 
@@ -80,11 +80,11 @@ To install the command line with every dependency pinned by hash (the release's 
 | `ghcr.io/fluxorsoft/onedoorai/door-gpu` | the same for an NVIDIA GPU: built and published, not tested live on a GPU; T4 speed measured separately ([the GPU profile](../open-edition/gpu.md)) |
 | `ghcr.io/fluxorsoft/onedoorai/runner-open` | the open edition's jobs and eval gate |
 
-They are signed. The open edition's `open/compose.yaml` names OneDoorAI's images by version tag (`1.1.7`) and the
+They are signed. The open edition's `open/compose.yaml` names OneDoorAI's images by version tag (`1.1.8`) and the
 third-party images by digest. Verify with cosign 3 or newer:
 
 ```bash
-cosign verify ghcr.io/fluxorsoft/onedoorai/gateway:1.1.7 \
+cosign verify ghcr.io/fluxorsoft/onedoorai/gateway:1.1.8 \
   --certificate-identity-regexp '^https://github.com/fluxorsoft/onedoorai/' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```

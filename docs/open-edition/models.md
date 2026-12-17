@@ -5,8 +5,9 @@ description: "Gemini through the Gemini API with a paid-tier key, local models t
 
 # Models
 
-Three model providers serve the open edition ([adapters and levels](../concepts/adapters.md#the-levels-in-117)):
-`ollama`, `vllm` and `gemini` are Certified for 1.1.7 by a live run (4 December 2026).
+Three model providers serve the open edition ([adapters and levels](../concepts/adapters.md#the-levels-in-118)):
+`ollama`, `vllm` and `gemini` are Certified for 1.1.8: their live run for 1.1.7 (4 December 2026) carries forward,
+because their code has not changed since.
 
 | Provider | Catalogue | Row in the door's config | Notes |
 |---|---|---|---|

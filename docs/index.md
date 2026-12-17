@@ -147,18 +147,19 @@ OneDoorAI is not affiliated with BerriAI, Google or the UK AI Security Institute
 
 ## What is in the release
 
-OneDoorAI has three editions, from the same settings files and the same rules. Google Cloud is the most complete;
-AWS runs the same door on AWS's own services; the open edition runs anywhere else:
+OneDoorAI has three editions, from the same settings files and the same rules. Google Cloud and AWS have the same
+features, each on its own cloud's services; the open edition runs anywhere else:
 
 - **[Google Cloud](google-cloud/index.md)**: LiteLLM on Cloud Run in two regions behind one private address, Gemini on
   Vertex AI in each team's own project, Model Armor on every message and every answer, keys in Secret Manager, the
   usage record in BigQuery, the dashboard behind Identity-Aware Proxy, and delivery by GitHub Actions with no stored
   passwords.
-- **[AWS](aws/index.md)** (new): LiteLLM on ECS Fargate in two zones behind one private HTTPS address, Amazon Bedrock
-  models through the door's own role with no key anywhere, the open guardrail with Amazon Bedrock Guardrails when you
-  choose it, keys in Secrets Manager, usage records in PostgreSQL, write-once evidence and admin records in S3 with
-  Object Lock, no internet route, and delivery by GitHub Actions with no stored keys. It was tested live in Europe
-  (Stockholm) end to end ([security and testing](aws/security.md)).
+- **[AWS](aws/index.md)** (new in 1.1.8): LiteLLM on ECS Fargate in two zones behind one private HTTPS address, Amazon
+  Bedrock models through the door's own role with no key anywhere, the open guardrail with Amazon Bedrock Guardrails
+  when you choose it, keys in Secrets Manager, usage records and cost reports in PostgreSQL, write-once evidence and
+  admin records in S3 with Object Lock, no internet route, agents, the key desk and the developers' door, your own KMS
+  keys, a second region with failover, the dashboard behind your own identity provider, and delivery by GitHub Actions
+  with no stored keys. It was tested live in Europe (Stockholm) end to end ([security and testing](aws/security.md)).
 - **[Open](open-edition/index.md)** (new in 1.1.5): any Linux machine with Docker Compose, and no cloud project: a VM
   in any cloud, an on-premises or bare-metal server, a workstation, or a machine with an NVIDIA GPU. The door
   checks every question and answer with the open guardrail (a rule check and Presidio, plus a prompt-injection
@@ -172,8 +173,8 @@ Certified; Entra ID, Okta and Auth0 Community), and **people get their own key f
 `onedoorai login`, never seeing a shared key ([identity: agents and people](concepts/identity.md)). Your own vLLM can sit
 behind the door too ([your own vLLM](open-edition/own-models.md)), and every usage record says where its cost came from.
 
-1.1.7 is a release of fixes, found by running the open edition end to end; nothing new to switch on
-([releases](releases.md)).
+1.1.8 adds the AWS edition and makes every adapter Certified (except the Google Secret Manager key store): the AWS ones
+by a live run on AWS, the others because their code is unchanged since their last live pass ([releases](releases.md)).
 
 The read-only [dashboard](dashboard/index.md) runs with all three editions. [The contract](reference/contract.md) says what any
 edition must provide.

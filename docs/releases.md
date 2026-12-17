@@ -1,6 +1,6 @@
 ---
 title: "Releases"
-description: "What OneDoorAI 1.1.1, 1.1.2, 1.1.3, 1.1.4, 1.1.5, 1.1.6 and 1.1.7 changed."
+description: "What OneDoorAI 1.1.1, 1.1.2, 1.1.3, 1.1.4, 1.1.5, 1.1.6, 1.1.7 and 1.1.8 changed."
 ---
 
 # Releases
@@ -11,6 +11,44 @@ Each release is a tag of [fluxorsoft/onedoorai](https://github.com/fluxorsoft/on
 `ghcr.io/fluxorsoft/onedoorai/{door,door-classifier,door-gpu,runner-open}`. Since 1.1.6 each image carries a signed SBOM.
 Additions are off by default: a deployment upgraded with the same
 settings behaves as before, except for the fixes.
+
+## 1.1.8
+
+December 2026 (tested live on AWS on 16 and 17 December 2026).
+[Release on GitHub](https://github.com/fluxorsoft/onedoorai/releases/tag/v1.1.8). `pip install onedoorai==1.1.8`.
+The AWS edition. Additions only: a Google Cloud or open edition deployment upgraded with the same settings behaves as
+before. LiteLLM stays at 1.110.3.
+
+**New**
+
+- **[The AWS edition](aws/index.md)**, feature for feature with the Google Cloud edition: the door on ECS Fargate
+  behind an internal HTTPS load balancer with no internet route, Amazon Bedrock, Bedrock Guardrails, Secrets Manager,
+  RDS PostgreSQL, ElastiCache Redis, S3 with Object Lock, EventBridge Scheduler jobs and CloudWatch alarms; agents by
+  OIDC, the key desk, the developers' door, keeping the words, cost report views, per-team safety rules, your own KMS
+  keys, a data perimeter, the dashboard behind your own identity provider, a second region with DNS failover, a
+  database copy and the upgrade lane. Delivered by the `deploy-aws` workflow with no stored keys.
+- **Three AWS adapters**: `bedrock`, `bedrock-guardrails` and `aws-secrets-manager`, Certified for 1.1.8.
+- **Levels carry forward.** An adapter whose code has not changed since its last live pass stays Certified; a changed
+  one needs a new live pass ([levels](concepts/adapters.md#the-levels-in-118)). Every adapter is Certified for 1.1.8
+  except `secret-manager`.
+- **Onboarding on AWS**: the template's `deploy.yml` calls `deploy-aws` when the repository variable `ONEDOORAI_CLOUD`
+  is `aws`, and the eval gate workflows run with `cloud: aws`. A repository on a GitHub plan without environments signs
+  in from its main branch only.
+
+**Fixes on every edition**
+
+- The dashboard's runs API answered 500 for a gate run with a "not a number" score; such values are now empty.
+- An agent whose key existed but was missing from a lost agents' map was locked out; it now gets a new key.
+- Secrets the key step makes use your own encryption key when one is set.
+
+**Know these**
+
+- Failover on AWS takes about four minutes, against seconds on Google Cloud
+  ([why](aws/operations.md#why-about-four-minutes)).
+- The second region was tested in one region (the test account allowed one): failover, the database copy and the
+  upgrade lane were proven; the delay between regions and copying to another region were not.
+- LiteLLM 1.112.1 is still not in OneDoorAI: its throughput regression
+  ([BerriAI/litellm#56532](https://github.com/BerriAI/litellm/issues/56532)) has no released fix yet.
 
 ## 1.1.7
 

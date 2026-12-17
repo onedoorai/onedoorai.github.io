@@ -12,12 +12,12 @@ There are six kinds:
 
 | Kind | What it does | Built in |
 |---|---|---|
-| `model_provider` | where models run: deployment rows, place rules, prices from the catalogue | `vertex` (Gemini on Vertex AI); `gemini` (the Gemini API) and `ollama` (local models), since 1.1.5; `vllm` (your own vLLM), since 1.1.6; `bedrock` (Amazon Bedrock, the AWS edition) |
-| `guardrail` | checks every message and every answer, or refuses the call | `model-armor` (Model Armor); `rules`, `presidio` and `classifier` (the open guardrail), since 1.1.5; `bedrock-guardrails` (Amazon Bedrock Guardrails, the AWS edition) |
+| `model_provider` | where models run: deployment rows, place rules, prices from the catalogue | `vertex` (Gemini on Vertex AI); `gemini` (the Gemini API) and `ollama` (local models), since 1.1.5; `vllm` (your own vLLM), since 1.1.6; `bedrock` (Amazon Bedrock, the AWS edition, since 1.1.8) |
+| `guardrail` | checks every message and every answer, or refuses the call | `model-armor` (Model Armor); `rules`, `presidio` and `classifier` (the open guardrail), since 1.1.5; `bedrock-guardrails` (Amazon Bedrock Guardrails, the AWS edition, since 1.1.8) |
 | `identity` | verifies signed identities: agents, the runner, pages behind a proxy | `google` (Google ID tokens and IAP assertions); `oidc` (any OpenID Connect provider's signed tokens), since 1.1.6 |
 | `cost_sink` | where usage records go, and how they are read back | `bigquery` (through Cloud Logging); `postgres` (PostgreSQL, any machine) |
 | `evidence_store` | write-once storage for evaluation evidence | `gcs` (Cloud Storage with a retention policy); `files` (a folder, any machine); `s3` (S3-compatible storage with conditional writes), since 1.1.5, and Amazon S3 with Object Lock on the AWS edition |
-| `key_store` (since 1.1.5) | where the key step writes each key's value, and the eval gate reads eval keys | `secret-manager` (Secret Manager, the default); `files` (a folder, the open edition); `aws-secrets-manager` (AWS Secrets Manager, the AWS edition) |
+| `key_store` (since 1.1.5) | where the key step writes each key's value, and the eval gate reads eval keys | `secret-manager` (Secret Manager, the default); `files` (a folder, the open edition); `aws-secrets-manager` (AWS Secrets Manager, the AWS edition, since 1.1.8) |
 
 Each kind is found through a Python entry point group, `onedoorai.<kind>`, so another package can add an adapter
 without a change to OneDoorAI. The interface is `onedoorai.core.adapters`.
@@ -51,7 +51,7 @@ Since 1.1.4, two adapters run without a cloud, both off by default:
 
 The bigquery and postgres cost sinks can also add up records themselves (`aggregate`), so the
 [dashboard](../dashboard/index.md) reads small sums rather than a million rows.
-[OPERATIONS](https://github.com/fluxorsoft/onedoorai/blob/v1.1.7/docs/OPERATIONS.md#the-postgresql-cost-sink-and-the-files-evidence-store)
+[OPERATIONS](https://github.com/fluxorsoft/onedoorai/blob/v1.1.8/docs/OPERATIONS.md#the-postgresql-cost-sink-and-the-files-evidence-store)
 has the details.
 
 ## The open edition's adapters
@@ -75,13 +75,47 @@ Each adapter has a level that says how it was last proven:
 
 | Level | Meaning |
 |---|---|
-| **Certified** | a live pass against the real service for this release |
+| **Certified** | a live pass against the real service for this release, or for an earlier release with the adapter's code unchanged since |
 | **Tested** | a live pass for an earlier release only |
 | **Community** | documented and unit-tested against the provider's published behaviour, with conformance tests with pretend services; no live guarantee |
 
 Levels are written only from a live run's results, never by hand
-(`adapters/<kind>/<name>/level.yaml`). A release in which an adapter is called Certified without its own live pass is
-refused by the publish workflow, and CI fails when the table in the README differs from the files.
+(`adapters/<kind>/<name>/level.yaml`). Since 1.1.8 a live pass carries forward to the next release when the adapter's
+code is unchanged (`scripts/levels.py carry` records the code's fingerprint with it); once the code changes, the check
+fails until the adapter passes live again. A release in which an adapter is called Certified without a live pass for
+it is refused by the publish workflow, and CI fails when the table in the README differs from the files.
+
+## The levels in 1.1.8
+
+Every adapter is Certified for 1.1.8 except the Google Secret Manager key store. The five AWS ones passed the live suite
+on AWS (Europe, Stockholm) on 16 December 2026; the others carry forward their last live pass (1.1.7 for the open
+edition's, 1.1.6 for the Google Cloud ones), because their code has not changed since.
+
+| Kind | Adapter | Level | Release |
+|---|---|---|---|
+| model_provider | `bedrock` | Certified | 1.1.8 |
+| model_provider | `gemini` | Certified | 1.1.8 |
+| model_provider | `ollama` | Certified | 1.1.8 |
+| model_provider | `vertex` | Certified | 1.1.8 |
+| model_provider | `vllm` | Certified | 1.1.8 |
+| guardrail | `bedrock-guardrails` | Certified | 1.1.8 |
+| guardrail | `classifier` | Certified | 1.1.8 |
+| guardrail | `model-armor` | Certified | 1.1.8 |
+| guardrail | `presidio` | Certified | 1.1.8 |
+| guardrail | `rules` | Certified | 1.1.8 |
+| identity | `google` | Certified | 1.1.8 |
+| identity | `oidc` | Certified | 1.1.8 |
+| cost_sink | `bigquery` | Certified | 1.1.8 |
+| cost_sink | `postgres` | Certified | 1.1.8 |
+| evidence_store | `files` | Certified | 1.1.8 |
+| evidence_store | `gcs` | Certified | 1.1.8 |
+| evidence_store | `s3` | Certified | 1.1.8 |
+| key_store | `aws-secrets-manager` | Certified | 1.1.8 |
+| key_store | `files` | Certified | 1.1.8 |
+| key_store | `secret-manager` | Community | none |
+
+The `oidc` adapter covers any OpenID Connect provider, but only Keycloak is proven live: Entra ID, Okta and Auth0 are
+Community ([identity](identity.md#provider-notes)).
 
 ## The levels in 1.1.7
 
@@ -169,4 +203,4 @@ existing code behind the new interface.
 | key_store | `secret-manager` | Community | none |
 
 Every adapter is covered by conformance tests with pretend services on every change
-([tests/test_adapters.py](https://github.com/fluxorsoft/onedoorai/blob/v1.1.7/tests/test_adapters.py)).
+([tests/test_adapters.py](https://github.com/fluxorsoft/onedoorai/blob/v1.1.8/tests/test_adapters.py)).

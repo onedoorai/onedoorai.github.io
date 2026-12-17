@@ -114,6 +114,8 @@ nav:
   - AWS edition:
       - aws/index.md
       - Deploy: aws/deploy.md
+      - Running it: aws/operations.md
+      - Governance and people: aws/governance.md
       - The dashboard on AWS: aws/dashboard.md
       - Security and testing: aws/security.md
   - Open edition:

@@ -20,7 +20,8 @@ policies named `onedoorai-*`). Everything below runs from the root of the
 clouds/aws/scripts/bootstrap.sh
 ```
 
-It makes the bucket that holds Terraform's state and the two image repositories (`onedoorai/door`, `onedoorai/runner`).
+It makes the bucket that holds Terraform's state and the image repositories (`onedoorai/door`, `onedoorai/runner`, and the
+dashboard's, sign-in's and log router's).
 
 ## 2. Settings
 
@@ -48,7 +49,7 @@ The platform's own switches go in a `platform.tfvars` file, for example:
 | Setting | Default | What it does |
 |---|---|---|
 | `door_count` | 2 | door copies, spread over two zones |
-| `guardrails` | `rules,presidio` | the door's guards, in order; add `bedrock-guardrails` with `bedrock_guardrail = { id, version }` |
+| `guardrails` | `rules,presidio` | the door's guards, in order; add `bedrock-guardrails` and the platform makes the Bedrock guardrails (or names yours with `bedrock_guardrail = { id, version }`) |
 | `bedrock_regions` | EU regions | where model calls may run |
 | `eval_gate` | false | the eval gate and its write-once evidence bucket |
 | `audit_record` | true | the daily admin record in a write-once bucket |
@@ -57,7 +58,15 @@ The platform's own switches go in a `platform.tfvars` file, for example:
 | `alarm_email` | none | where CloudWatch alarms are sent |
 | `db_multi_az` | false | a standby database in the other zone |
 | `github_repository` | none | the repository whose `gateway` environment may deploy (see below) |
+| `github_environment` | `gateway` | `""` where your GitHub plan has no environments: the main branch only |
 | `dashboard` | off | the read-only dashboard behind your identity provider ([the dashboard on AWS](dashboard.md)) |
+| `second_region` | none | a second stack with DNS failover and the upgrade lane ([Running it](operations.md)) |
+| `kms_keys`, `data_perimeter` | none, false | your own KMS keys; the endpoints and buckets fenced to your account ([Governance](governance.md)) |
+| `agent_issuers`, `developer_door` | none | agents by OIDC; the developers' door ([Governance](governance.md)) |
+| `price_check`, `price_check_above` | false | the weekly price check against Cost Explorer |
+
+Every setting, with its default and checks, is in
+[clouds/aws/platform/variables.tf](https://github.com/fluxorsoft/onedoorai/blob/v1.1.8/clouds/aws/platform/variables.tf).
 | `deletion_protection` | true | set false before tearing down |
 
 ## 3. Deploy
@@ -75,8 +84,10 @@ In order, and it stops at the first step that fails:
 5. applies the settings and makes the keys (`MODE=apply`);
 6. rolls the door and waits until it is healthy.
 
-With the dashboard on, add `DASHBOARD=on` (and `DASHBOARD_CLIENT_SECRET` the first time): step 1 also builds the
-dashboard and copies the sign-in proxy's image, and step 2 puts the client secret in Secrets Manager.
+Before step 1 it verifies LiteLLM's image signature (cosign, BerriAI's release workflow) and refuses an unsigned
+image. With the dashboard on, add `DASHBOARD=on` (and `DASHBOARD_CLIENT_SECRET` the first time): step 1 also builds the
+dashboard and copies the sign-in proxy's image, and step 2 puts the client secret in Secrets Manager. When a team keeps
+its words, add `CAPTURE=on`, which builds the log router.
 `deploy.sh images`, `platform`, `tasks` and `destroy` run one part. A first deploy takes about 20 minutes, most of it
 the database and Redis.
 
@@ -122,7 +133,15 @@ Point the app's TLS at the door's certificate authority (for example `SSL_CERT_F
 3. In the repository, make an environment named `gateway` with required reviewers and only the branches that deploy.
    Give it the secret `AWS_DEPLOY_ROLE` (the output `deploy_role`) and the variables `SETTINGS_DIR`, `PLATFORM_TFVARS`
    and `AWS_REGION`; for the dashboard, the variable `DASHBOARD` (`on`) and the secret `DASHBOARD_CLIENT_SECRET`.
+   Where your GitHub plan has no environments (private repositories on GitHub Free), set `github_environment = ""`:
+   the role then accepts only the repository's main branch, as on Google Cloud. Put the secret and the variables on
+   the repository itself.
 4. Run the `deploy-aws` workflow. It does the same steps as `deploy.sh all`. The logs mask the account number.
+
+From your onboarding repository, set the repository variable `ONEDOORAI_CLOUD` to `aws`: its `deploy.yml` then calls
+`deploy-aws` for every merged settings change, and the eval gate workflows run with `cloud: aws`. The template's
+[examples/aws](https://github.com/fluxorsoft/onedoorai/tree/v1.1.8/onboarding/examples/aws) has the settings to start
+from.
 
 The deploy role may apply the whole platform, as the Google Cloud edition's deployer does. Whoever can run the
 `gateway` environment can change the platform, so protect it with reviewers.
@@ -136,12 +155,12 @@ clouds/aws/scripts/deploy.sh destroy
 ```
 
 Tear down from a laptop, not from the workflow: a destroy run by the deploy role would delete that role partway
-through. Then check that nothing named `onedoorai` is left (cluster, load balancer, database, Redis, endpoints,
-secrets).
+through. The destroy also deletes the secrets the door made while it ran, and running it again is safe. Then check that
+nothing named `onedoorai` is left (cluster, load balancer, database, Redis, endpoints, secrets).
 
 **Two buckets stay**: the evidence and the admin record (`onedoorai-evidence-<account>`, `onedoorai-audit-<account>`).
 Their objects are locked for `evidence_retention_days`, so nobody can delete them earlier, you included. The destroy
 leaves them whole, with their policy and public access block, and a later deploy takes them back. Write down the date
 the retention ends, then delete every object version and the bucket (the commands are in
-[clouds/aws/README.md](https://github.com/fluxorsoft/onedoorai/blob/main/clouds/aws/README.md#tear-down)). The state
+[clouds/aws/README.md](https://github.com/fluxorsoft/onedoorai/blob/v1.1.8/clouds/aws/README.md#tear-down)). The state
 bucket and the image repositories go by hand when you are done with the account.

@@ -9,7 +9,8 @@ OneDoorAI on any Linux machine with Docker Compose, with no cloud project and no
 on-premises or bare-metal server, a workstation, or a machine with an NVIDIA GPU. It is protected from the first call,
 and it uses the same settings files and the same rules as the [Google Cloud edition](../google-cloud/index.md). New in
 1.1.5; 1.1.6 added agents by OIDC, the key desk, your own vLLM, the developers' door and a corporate proxy setting. This
-site describes it at 1.1.7, a release of fixes from running it end to end.
+site describes it at 1.1.8. 1.1.8 adds the AWS edition; for the open edition it brings fixes found on AWS that apply to
+every edition (see [Releases](../releases.md)).
 
 !!! tip "Install it"
     [Install anywhere](install.md) is the step-by-step guide: what you need, the differences for a cloud VM, your own
@@ -48,7 +49,7 @@ of its models), and agents with a Google identity are refused: on the VM agents 
 ## What runs
 
 `open/compose.yaml` runs these services. Every port is published on 127.0.0.1 only. OneDoorAI's own images are pinned
-by version tag (`1.1.7`), and the third-party images (PostgreSQL, SeaweedFS, Ollama, oauth2-proxy) by digest:
+by version tag (`1.1.8`), and the third-party images (PostgreSQL, SeaweedFS, Ollama, oauth2-proxy) by digest:
 
 | Service | Image | What it does | Port (127.0.0.1 only) |
 |---|---|---|---|

@@ -100,7 +100,7 @@ Read the section for your machine, then follow [the common steps](#the-common-st
     With Ollama only, the door needs no outbound access.
 
 - **Without internet access**: the release has no offline installer. The images and Ollama's models must be reachable,
-  or mirrored where the machine can reach them. OneDoorAI's images are pinned by version tag (`1.1.7`) and the
+  or mirrored where the machine can reach them. OneDoorAI's images are pinned by version tag (`1.1.8`) and the
   third-party images by digest, so a mirror must serve the same tags and digests, and pointing the Compose file at a
   mirror is a change you own.
 
@@ -135,7 +135,7 @@ machine.
 
 ```bash
 sudo mkdir -p /opt/onedoorai /opt/settings-repo && sudo chown "$USER": /opt/onedoorai /opt/settings-repo
-git clone --branch v1.1.7 https://github.com/fluxorsoft/onedoorai /opt/onedoorai && cd /opt/onedoorai/open
+git clone --branch v1.1.8 https://github.com/fluxorsoft/onedoorai /opt/onedoorai && cd /opt/onedoorai/open
 ```
 
 The first line makes the two folders yours before you clone. Cloned with `sudo`, they would be root's, and git refuses

@@ -31,7 +31,7 @@ every step with its checks, see [install anywhere](install.md).
 
 ```bash
 sudo mkdir -p /opt/onedoorai /opt/settings-repo && sudo chown "$USER": /opt/onedoorai /opt/settings-repo
-git clone --branch v1.1.7 https://github.com/fluxorsoft/onedoorai /opt/onedoorai && cd /opt/onedoorai/open
+git clone --branch v1.1.8 https://github.com/fluxorsoft/onedoorai /opt/onedoorai && cd /opt/onedoorai/open
 sudo ./setup.sh                                   # .env, secrets/ and keys/ with random values, never printed
 # the Gemini API key into the key store: see "The key store", the platform's own keys
 # in .env: ONEDOORAI_REPO=/opt/settings-repo and ONEDOORAI_SETTINGS=settings (your settings repository and its folder)

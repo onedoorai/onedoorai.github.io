@@ -42,6 +42,8 @@ The dashboard's image has the settings and their Git history baked in at deploy 
 
 ![Eval runs, read from the write-once evidence bucket in S3](../assets/images/aws/dashboard-runs.png)
 
+![The guardrail scorecard on AWS: the eval team's runs (the failures before the judge's own guardrail, the passes after) and the refusals at the door by filter](../assets/images/aws/dashboard-guardrails.png)
+
 ## Turn it on
 
 1. At your identity provider, make an OIDC client (a "web app") for the dashboard, with the callback
@@ -95,9 +97,12 @@ Unlike Cloud Run on Google Cloud, an ECS task runs all the time, so there is no 
 
 ![Quality per pound: the gate's score next to the cost per 1,000 samples and the gateway's own record](../assets/images/aws/dashboard-quality.png)
 
+![Adapters on AWS: every adapter Certified for 1.1.8, the AWS ones from the live suite run on AWS](../assets/images/aws/dashboard-adapters.png)
+
 ## Tested live on AWS
 
-On 2026-12-16, with a throwaway Amazon Cognito user pool as the provider:
+On 2026-12-16, and again on 2026-12-17 for the screenshots on this page, with a throwaway Amazon Cognito user pool as
+the provider:
 
 | Check | Result |
 |---|---|
