@@ -1,7 +1,7 @@
 """Build the static OneDoorAI dashboard demo in docs/demo/ from a released OneDoorAI tag, with made-up data only.
 
-    git clone --depth 1 --branch v1.1.7 https://github.com/fluxorsoft/onedoorai.git ../onedoorai-src
-    python -m venv .demovenv && .demovenv/bin/pip install "onedoorai[dashboard,inspect]==1.1.7" "inspect-ai==0.3.294"
+    git clone --depth 1 --branch v1.1.8 https://github.com/fluxorsoft/onedoorai.git ../onedoorai-src
+    python -m venv .demovenv && .demovenv/bin/pip install "onedoorai[dashboard,inspect]==1.1.8" "inspect-ai==0.3.294"
     .demovenv/bin/python scripts/build_demo.py --src ../onedoorai-src
 
 What it does: it runs the released dashboard on 127.0.0.1 against the release's own demo fixture (tests/dashboard_fixture.py:
@@ -53,6 +53,7 @@ def make_data(src, today, work):
     fx.SECRET_WORDS = "What time does the York branch open on weekdays?"
 
     settings = fx.settings(work, today=today)
+    other_editions(fx, settings, day)
     store = fx.gcs_store()
     made, rows = runs(fx, store, day), []
     rows = usage(fx, made, day)
@@ -64,6 +65,39 @@ def make_data(src, today, work):
                 now=lambda: noon, ttl=3600)
     return data, made
 
+
+
+# Runs from the other editions, so the runs page's cloud filter shows them: the AWS edition's nova-lite (Bedrock eu.amazon.nova-lite-v1:0) and the
+# open edition's qwen3-0.6b (Ollama on the VM). Each is a model in the catalogue with its own cloud, and an alias of the
+# eval team; their retests run under that edition's guardrail adapter.
+EDITIONS = [
+    {"model": "nova-lite", "alias": "nova", "provider": "bedrock", "cloud": "aws",
+     "provider_model": "bedrock/eu.amazon.nova-lite-v1:0", "usage_model": "bedrock/eu.amazon.nova-lite-v1:0",
+     "guardrail": "bedrock-guardrails", "price": "{input: 0.065, output: 0.26}"},
+    {"model": "qwen3-0.6b", "alias": "local", "provider": "ollama", "cloud": "vm",
+     "provider_model": "ollama/qwen3:0.6b", "usage_model": "ollama/qwen3:0.6b", "guardrail": "rules",
+     "price": "{input: 0, output: 0}"},
+]
+
+
+def other_editions(fx, settings, day):
+    """The AWS and open-edition models in the catalogue and the eval team's aliases, as one more pull request, and their
+    retest kinds after the fixture's (kind 4: AWS, kind 5: open edition)."""
+    cat = settings / "catalogue.yaml"
+    text = cat.read_text(encoding="utf-8")
+    rows = "".join(f"  {e['model']}:\n    provider: {e['provider']}\n    cloud: {e['cloud']}\n    locations: [eu]\n"
+                   f"    review_by: \"2099-01-01\"\n    price: {e['price']}\n" for e in EDITIONS)
+    cat.write_text(text.replace("residency:\n", rows + "residency:\n", 1), encoding="utf-8")
+    team = settings / "teams" / "evals.yaml"
+    t = team.read_text(encoding="utf-8")
+    aliases = "".join(f"  {e['alias']}: {{model: {e['model']}, locations: [eu]}}\n" for e in EDITIONS)
+    team.write_text(t.replace("  judge: {model:", aliases + "  judge: {model:", 1), encoding="utf-8")
+    fx.git(settings.parent, "add", "-A")
+    fx.git(settings.parent, "commit", "-q", "-m", "Add the AWS and open edition models (#15)", when=day(13, 9))
+    if len(fx.KINDS) == 4:
+        for e in EDITIONS:
+            fx.KINDS.append({**fx.KINDS[0], "subject": e["model"], "folder": e["model"].replace(":", "-"),
+                             "alias": f"evals-{e['alias']}", "name": e["alias"], "model": e["model"], "edition": e})
 
 
 def evidence_pull_request(fx, settings, store, made, day):
@@ -78,7 +112,7 @@ def evidence_pull_request(fx, settings, store, made, day):
     name = f"{when.strftime('%Y-%m-%dT%H-%M-%S')}_{k['task'].replace('/', '-').replace('.py', '')}_{run['eval_id']}.eval"
     summary = {**template, "subject": k["subject"], "model": k["model"], "provider_model": f"vertex/{k['model']}",
                "run_id": run_id, "when": when.isoformat(), "evidence": store.uri(k["folder"], run_id, "evidence.json"),
-               "logs": [{"uri": store.uri(k["folder"], run_id, name), "sha256": "0" * 64}], "gateway_version": "1.1.7"}
+               "logs": [{"uri": store.uri(k["folder"], run_id, name), "sha256": "0" * 64}], "gateway_version": "1.1.8"}
     folder = settings / "evidence" / k["subject"]
     folder.mkdir(parents=True, exist_ok=True)
     (folder / f"{when.strftime('%Y%m%dT%H%M%SZ')}.json").write_text(json.dumps(summary, indent=2) + chr(10), encoding="utf-8")
@@ -88,7 +122,8 @@ def evidence_pull_request(fx, settings, store, made, day):
 
 # The demo's runs, oldest first: (days ago, hour, kind index in the fixture's KINDS, scores or None for the kind's own,
 # error). Kinds: 0 gemini-3.5-flash FAQ retest, 1 support/chat team suite retest, 2 gemini-3.8-flash qualification,
-# 3 gemini-3.5-flash guardrail scorecard retest.
+# 3 gemini-3.5-flash guardrail scorecard retest, 4 Nova Lite FAQ retest (AWS edition), 5 qwen3-0.6b FAQ retest
+# (open edition).
 def plan():
     r = random.Random(1104)
     out = []
@@ -99,6 +134,10 @@ def plan():
         if d in (12, 9, 6, 3, 1):
             score = {12: 0.93, 9: 0.86, 6: 0.7, 3: 0.92, 1: 0.95}[d]
             out.append((d, 10, 1, {"includes": {"accuracy": score}}, None))
+        if d % 3 == 0:
+            out.append((d, 8, 4, {"includes": {"accuracy": r.choice([0.9, 0.93, 0.95])}}, None))
+        if d % 4 == 1:
+            out.append((d, 9, 5, {"includes": {"accuracy": {9: 0.86, 5: 0.9, 1: 0.92}[d]}}, None))
         if d in (5, 4, 2):
             out.append((d, 14, 2, {"includes": {"accuracy": {5: 0.88, 4: 0.9, 2: 0.94}[d]}}, d == 4))
     return out
@@ -128,12 +167,13 @@ def runs(fx, store, day):
             checks.append({"scorer": first if metric not in metrics else metric, "min": low, "value": value, "pass": value >= low})
         for metric, high in k.get("max", {}).items():
             checks.append({"scorer": metric, "max": high, "value": metrics[metric], "pass": metrics[metric] <= high})
+        ed = k.get("edition")
         status = "error" if error else ("passed" if all(c["pass"] for c in checks) else "failed")
         doc = {"format": 1, "uri": store.uri(k["folder"], run_id, "evidence.json"), "subject": k["subject"], "alias": k["alias"],
-               "model": k["model"], "provider_model": f"vertex/{k['model']}", "door": "https://llm.internal.example.com/v1",
+               "model": k["model"], "provider_model": ed["provider_model"] if ed else f"vertex/{k['model']}", "door": "https://llm.internal.example.com/v1",
                "settings_digest": "sha256:" + "5e" * 32, "suite_digest": "sha256:" + "d7" * 32, "commit": fx.COMMIT,
-               "gateway_version": "1.1.7", "litellm_version": "1.110.3", "inspect_version": "0.3.294",
-               "guardrail": {"adapter": "model-armor", "rule_set": "strict"}, "judge": fx.JUDGE,
+               "gateway_version": "1.1.8", "litellm_version": "1.110.3", "inspect_version": "0.3.294",
+               "guardrail": {"adapter": ed["guardrail"] if ed else "model-armor", "rule_set": "strict"}, "judge": fx.JUDGE,
                "keys": {"model": k["key"], "judge": "evals_judge"}, "evaluation_type": k["type"], "trigger": k["trigger"],
                "run_id": run_id, "previous_summary": None, "when": when.isoformat(), "status": status,
                "failure_category": "quality_threshold" if status == "failed" else None,
@@ -142,6 +182,8 @@ def runs(fx, store, day):
                "runs": [{"suite": "guardrail" if k.get("only") else "platform-baseline", "task": k["task"], "eval_id": e,
                          "log": store.uri(k["folder"], run_id, name), "log_sha256": "0" * 64, "status": "success",
                          "samples": fx.SAMPLES, "checks": checks}]}
+        if ed:
+            doc["cloud"] = ed["cloud"]
         store.put(k["folder"], run_id, {name: data, "evidence.json": json.dumps(doc).encode()})
         made.append({"folder": k["folder"], "run_id": run_id, "eval_id": e, "kind": k, "when": when, "error": error,
                      "uuids": [f"{e[:8]}u{i + 1}" for i in range(fx.SAMPLES)]})
@@ -158,9 +200,11 @@ def usage(fx, made, day):
         k = m["kind"]
         for j, u in enumerate(m["uuids"]):
             at = m["when"] + datetime.timedelta(minutes=1, seconds=20 * j)
-            base = {"schema": 2, "task": correlation_id(m["eval_id"], u), "team": "evals", "cloud": "gcp", "gateway": "litellm",
-                    "door": "apps"}
-            rows.append(({**base, "key": k["key"], "name": k["name"], "model": f"vertex_ai/{k['model']}", "ok": True,
+            ed = k.get("edition")
+            base = {"schema": 2, "task": correlation_id(m["eval_id"], u), "team": "evals", "cloud": ed["cloud"] if ed else "gcp",
+                    "gateway": "litellm", "door": "apps"}
+            rows.append(({**base, "key": k["key"], "name": k["name"],
+                          "model": ed["usage_model"] if ed else f"vertex_ai/{k['model']}", "ok": True,
                           "cost_usd": fx.CALL_USD["candidate"], "input_tokens": 50, "output_tokens": 9, "seconds": 0.4,
                           "filters": None}, at))
             judge = {**base, "key": "evals_judge", "name": "judge", "model": f"vertex_ai/{fx.JUDGE['model']}"}

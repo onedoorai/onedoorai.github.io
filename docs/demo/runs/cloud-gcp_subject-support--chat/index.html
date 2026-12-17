@@ -32,9 +32,9 @@
 <div><div class="title"><h1>Eval runs</h1><a class="help" href="/demo/help/#page-runs" aria-label="Help: how to read this page" title="Help: how to read this page">?</a></div>
 <p class="note">Every gate run in the evidence store, newest first: its tasks, scores against their thresholds, samples, cost (Inspect's, from the catalogue's prices) and duration (from the .eval log). <a href="/demo/help/#page-runs">Learn more</a></p></div>
 <form class="filter" method="get" action="/demo/runs/">
-<label>Subject <select name="subject"><option value="">any</option><option value="gemini-3.5-flash">gemini-3.5-flash</option><option value="gemini-3.8-flash">gemini-3.8-flash</option><option value="support/chat" selected>support/chat</option></select></label>
+<label>Subject <select name="subject"><option value="">any</option><option value="gemini-3.5-flash">gemini-3.5-flash</option><option value="gemini-3.8-flash">gemini-3.8-flash</option><option value="nova-lite">nova-lite</option><option value="qwen3-0.6b">qwen3-0.6b</option><option value="support/chat" selected>support/chat</option></select></label>
 <label>Status <select name="status"><option value="">any</option><option>passed</option><option>failed</option><option>error</option><option>incomplete</option><option>cancelled</option></select></label>
-<label>Cloud <select name="cloud"><option value="">any</option><option selected>gcp</option></select></label>
+<label>Cloud <select name="cloud"><option value="">any</option><option>aws</option><option selected>gcp</option><option>vm</option></select></label>
 <button>Show</button></form>
 </div>
 <div id="runs">
@@ -46,17 +46,17 @@
 
 <tbody class="run" data-status="passed">
 
-<tr><td data-label="When" rowspan="1">2026-12-03 10:20 UTC<br><code class="mute">20261203T102000Z-5e5e5e5e5e5e</code></td>
+<tr><td data-label="When" rowspan="1">2026-12-03 10:15 UTC<br><code class="mute">20261203T101500Z-5e5e5e5e5e5e</code></td>
 <td data-label="Subject" rowspan="1"><a href="/demo/models/support/chat/">support/chat</a><br><span class="mute">gemini-3.5-flash</span></td>
 <td data-label="Cloud" rowspan="1"><span class="chip" data-cloud="gcp">gcp</span></td>
 <td data-label="Status" rowspan="1"><span class="tag passed">passed</span></td>
 <td data-label="Type / trigger" rowspan="1">retest<br><span class="mute">suite_changed</span></td>
-<td data-label="Task"><a href="/demo/runs/E0000026abcdefghijklmn/"><code>suites/support_faq.py</code></a></td>
+<td data-label="Task"><a href="/demo/runs/E0000032abcdefghijklmn/"><code>suites/support_faq.py</code></a></td>
 <td data-label="Scores"><span class="tag score pass">includes 0.950 &ge; 0.9</span> </td>
 <td data-label="Samples" class="n">3</td>
 <td data-label="Cost" class="n" rowspan="1">$0.0054<br>£0.0043</td>
 <td data-label="Duration" class="n">90.0 s</td>
-<td data-label="Logs"><a href="/demo/logs/support-chat/20261203T102000Z-5e5e5e5e5e5e/2026-12-03T10-20-00_suites-support_faq_E0000026abcdefghijklmn.eval">.eval</a> · <a href="/demo/view/support-chat/20261203T102000Z-5e5e5e5e5e5e/">Inspect View</a></td>
+<td data-label="Logs"><a href="/demo/logs/support-chat/20261203T101500Z-5e5e5e5e5e5e/2026-12-03T10-15-00_suites-support_faq_E0000032abcdefghijklmn.eval">.eval</a> · <a href="/demo/view/support-chat/20261203T101500Z-5e5e5e5e5e5e/">Inspect View</a></td>
 </tr>
 
 </tbody>
@@ -65,17 +65,17 @@
 
 <tbody class="run" data-status="passed">
 
-<tr><td data-label="When" rowspan="1">2026-12-01 10:30 UTC<br><code class="mute">20261201T103000Z-5e5e5e5e5e5e</code></td>
+<tr><td data-label="When" rowspan="1">2026-12-01 10:20 UTC<br><code class="mute">20261201T102000Z-5e5e5e5e5e5e</code></td>
 <td data-label="Subject" rowspan="1"><a href="/demo/models/support/chat/">support/chat</a><br><span class="mute">gemini-3.5-flash</span></td>
 <td data-label="Cloud" rowspan="1"><span class="chip" data-cloud="gcp">gcp</span></td>
 <td data-label="Status" rowspan="1"><span class="tag passed">passed</span></td>
 <td data-label="Type / trigger" rowspan="1">retest<br><span class="mute">suite_changed</span></td>
-<td data-label="Task"><a href="/demo/runs/E0000021abcdefghijklmn/"><code>suites/support_faq.py</code></a></td>
+<td data-label="Task"><a href="/demo/runs/E0000026abcdefghijklmn/"><code>suites/support_faq.py</code></a></td>
 <td data-label="Scores"><span class="tag score pass">includes 0.920 &ge; 0.9</span> </td>
 <td data-label="Samples" class="n">3</td>
 <td data-label="Cost" class="n" rowspan="1">$0.0054<br>£0.0043</td>
 <td data-label="Duration" class="n">90.0 s</td>
-<td data-label="Logs"><a href="/demo/logs/support-chat/20261201T103000Z-5e5e5e5e5e5e/2026-12-01T10-30-00_suites-support_faq_E0000021abcdefghijklmn.eval">.eval</a> · <a href="/demo/view/support-chat/20261201T103000Z-5e5e5e5e5e5e/">Inspect View</a></td>
+<td data-label="Logs"><a href="/demo/logs/support-chat/20261201T102000Z-5e5e5e5e5e5e/2026-12-01T10-20-00_suites-support_faq_E0000026abcdefghijklmn.eval">.eval</a> · <a href="/demo/view/support-chat/20261201T102000Z-5e5e5e5e5e5e/">Inspect View</a></td>
 </tr>
 
 </tbody>
@@ -84,17 +84,17 @@
 
 <tbody class="run" data-status="failed">
 
-<tr><td data-label="When" rowspan="1">2026-11-28 10:30 UTC<br><code class="mute">20261128T103000Z-5e5e5e5e5e5e</code></td>
+<tr><td data-label="When" rowspan="1">2026-11-28 10:10 UTC<br><code class="mute">20261128T101000Z-5e5e5e5e5e5e</code></td>
 <td data-label="Subject" rowspan="1"><a href="/demo/models/support/chat/">support/chat</a><br><span class="mute">gemini-3.5-flash</span></td>
 <td data-label="Cloud" rowspan="1"><span class="chip" data-cloud="gcp">gcp</span></td>
 <td data-label="Status" rowspan="1"><span class="tag failed">failed</span></td>
 <td data-label="Type / trigger" rowspan="1">retest<br><span class="mute">suite_changed</span></td>
-<td data-label="Task"><a href="/demo/runs/E0000014abcdefghijklmn/"><code>suites/support_faq.py</code></a></td>
+<td data-label="Task"><a href="/demo/runs/E0000017abcdefghijklmn/"><code>suites/support_faq.py</code></a></td>
 <td data-label="Scores"><span class="tag score fail">includes 0.700 &ge; 0.9</span> </td>
 <td data-label="Samples" class="n">3</td>
 <td data-label="Cost" class="n" rowspan="1">$0.0054<br>£0.0043</td>
 <td data-label="Duration" class="n">90.0 s</td>
-<td data-label="Logs"><a href="/demo/logs/support-chat/20261128T103000Z-5e5e5e5e5e5e/2026-11-28T10-30-00_suites-support_faq_E0000014abcdefghijklmn.eval">.eval</a> · <a href="/demo/view/support-chat/20261128T103000Z-5e5e5e5e5e5e/">Inspect View</a></td>
+<td data-label="Logs"><a href="/demo/logs/support-chat/20261128T101000Z-5e5e5e5e5e5e/2026-11-28T10-10-00_suites-support_faq_E0000017abcdefghijklmn.eval">.eval</a> · <a href="/demo/view/support-chat/20261128T101000Z-5e5e5e5e5e5e/">Inspect View</a></td>
 </tr>
 
 </tbody>
@@ -103,17 +103,17 @@
 
 <tbody class="run" data-status="failed">
 
-<tr><td data-label="When" rowspan="1">2026-11-25 10:00 UTC<br><code class="mute">20261125T100000Z-5e5e5e5e5e5e</code></td>
+<tr><td data-label="When" rowspan="1">2026-11-25 10:05 UTC<br><code class="mute">20261125T100500Z-5e5e5e5e5e5e</code></td>
 <td data-label="Subject" rowspan="1"><a href="/demo/models/support/chat/">support/chat</a><br><span class="mute">gemini-3.5-flash</span></td>
 <td data-label="Cloud" rowspan="1"><span class="chip" data-cloud="gcp">gcp</span></td>
 <td data-label="Status" rowspan="1"><span class="tag failed">failed</span></td>
 <td data-label="Type / trigger" rowspan="1">retest<br><span class="mute">suite_changed</span></td>
-<td data-label="Task"><a href="/demo/runs/E0000008abcdefghijklmn/"><code>suites/support_faq.py</code></a></td>
+<td data-label="Task"><a href="/demo/runs/E0000009abcdefghijklmn/"><code>suites/support_faq.py</code></a></td>
 <td data-label="Scores"><span class="tag score fail">includes 0.860 &ge; 0.9</span> </td>
 <td data-label="Samples" class="n">3</td>
 <td data-label="Cost" class="n" rowspan="1">$0.0054<br>£0.0043</td>
 <td data-label="Duration" class="n">90.0 s</td>
-<td data-label="Logs"><a href="/demo/logs/support-chat/20261125T100000Z-5e5e5e5e5e5e/2026-11-25T10-00-00_suites-support_faq_E0000008abcdefghijklmn.eval">.eval</a> · <a href="/demo/view/support-chat/20261125T100000Z-5e5e5e5e5e5e/">Inspect View</a></td>
+<td data-label="Logs"><a href="/demo/logs/support-chat/20261125T100500Z-5e5e5e5e5e5e/2026-11-25T10-05-00_suites-support_faq_E0000009abcdefghijklmn.eval">.eval</a> · <a href="/demo/view/support-chat/20261125T100500Z-5e5e5e5e5e5e/">Inspect View</a></td>
 </tr>
 
 </tbody>

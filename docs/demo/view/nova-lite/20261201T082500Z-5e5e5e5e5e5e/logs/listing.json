@@ -1,0 +1,20 @@
+{
+  "2026-12-01T08-25-00_suites-faq_E0000027abcdefghijklmn.eval": {
+    "eval_id": "E0000027abcdefghijklmn",
+    "run_id": "rE0000027ab",
+    "task": "suites/faq.py",
+    "task_id": "tE00000",
+    "task_version": 0,
+    "version": 2,
+    "status": "success",
+    "invalidated": false,
+    "model": "litellm-proxy/evals-nova",
+    "started_at": "2026-12-01T08:25:00+00:00",
+    "completed_at": "2026-12-01T08:26:30+00:00",
+    "primary_metric": {
+      "name": "accuracy",
+      "value": 0.95,
+      "params": {}
+    }
+  }
+}

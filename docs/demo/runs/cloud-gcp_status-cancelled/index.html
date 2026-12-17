@@ -32,9 +32,9 @@
 <div><div class="title"><h1>Eval runs</h1><a class="help" href="/demo/help/#page-runs" aria-label="Help: how to read this page" title="Help: how to read this page">?</a></div>
 <p class="note">Every gate run in the evidence store, newest first: its tasks, scores against their thresholds, samples, cost (Inspect's, from the catalogue's prices) and duration (from the .eval log). <a href="/demo/help/#page-runs">Learn more</a></p></div>
 <form class="filter" method="get" action="/demo/runs/">
-<label>Subject <select name="subject"><option value="">any</option><option value="gemini-3.5-flash">gemini-3.5-flash</option><option value="gemini-3.8-flash">gemini-3.8-flash</option><option value="support/chat">support/chat</option></select></label>
+<label>Subject <select name="subject"><option value="">any</option><option value="gemini-3.5-flash">gemini-3.5-flash</option><option value="gemini-3.8-flash">gemini-3.8-flash</option><option value="nova-lite">nova-lite</option><option value="qwen3-0.6b">qwen3-0.6b</option><option value="support/chat">support/chat</option></select></label>
 <label>Status <select name="status"><option value="">any</option><option>passed</option><option>failed</option><option>error</option><option>incomplete</option><option selected>cancelled</option></select></label>
-<label>Cloud <select name="cloud"><option value="">any</option><option selected>gcp</option></select></label>
+<label>Cloud <select name="cloud"><option value="">any</option><option>aws</option><option selected>gcp</option><option>vm</option></select></label>
 <button>Show</button></form>
 </div>
 <div id="runs">
